@@ -46,6 +46,7 @@
 .clip-creator{display:grid;gap:10px;padding:14px;margin:0 0 14px;border:1px solid #efd6e7;border-radius:16px;background:#fff9}
 .clip-creator h3{margin:0}.clip-creator p{margin:0;color:#987c96;font-size:13px}.clip-creator input[type=text],.clip-duration-label select{width:100%;padding:11px;border:1px solid #e8cfe0;border-radius:11px;background:#fff;color:#633b61}
 .clip-photo-trigger{display:flex!important;align-items:center;justify-content:center;width:100%;min-height:58px;padding:14px;border:2px solid #c75c99;border-radius:14px;background:linear-gradient(110deg,#e978ad,#9b65bb);color:#fff;font-size:16px;font-weight:800;letter-spacing:.3px;box-shadow:0 5px 15px #d66b9a44;cursor:pointer;-webkit-appearance:none;appearance:none}
+#clipSongName{font-size:12px;color:#987c96;overflow-wrap:anywhere}
 .clip-creator>span{font-size:12px;color:#987c96}.clip-duration-label{display:grid;gap:6px;font-size:13px}
 .clip-creator button:disabled{opacity:.55;cursor:wait}.clip-download{border:0;background:#211b25b8;color:#fff;border-radius:24px;padding:10px;font: bold 13px Arial,sans-serif}
 /* Лента коротких вертикальных клипов */
@@ -126,6 +127,8 @@
   <p>Выбери фотографии — соберём из них вертикальное видео.</p>
   <button type="button" id="chooseClipPhotos" class="clip-photo-trigger">📷 ЗАГРУЗИТЬ ФОТОГРАФИИ</button><input id="clipPhotos" type="file" accept="image/*" multiple hidden>
   <span id="clipPhotoCount">Фото не выбраны</span>
+  <button type="button" id="chooseClipSong" class="clip-photo-trigger">🎵 ВЫБРАТЬ ПЕСНЮ С ТЕЛЕФОНА</button><input id="clipSong" type="file" accept="audio/*" hidden>
+  <span id="clipSongName">Песня не выбрана — клип будет без музыки</span>
   <input id="clipTitle" type="text" maxlength="90" placeholder="Подпись к клипу (необязательно)">
   <label class="clip-duration-label">Длительность каждого фото
    <select id="clipDuration"><option value="2">2 секунды</option><option value="3" selected>3 секунды</option><option value="4">4 секунды</option></select>
@@ -282,17 +285,20 @@ $('clipsInput').addEventListener('change',e=>{
  Array.from(e.target.files||[]).filter(f=>f.type.startsWith('video/')).forEach(file=>{const url=URL.createObjectURL(file);clipUrls.push(url);appendClip(url,'Мой клип')});
  e.target.value='';
 });
-let selectedClipPhotos=[];
+let selectedClipPhotos=[],selectedClipSong=null;
 $('chooseClipPhotos').addEventListener('click',()=> $('clipPhotos').click());
 $('clipPhotos').addEventListener('change',e=>{selectedClipPhotos=Array.from(e.target.files||[]).filter(f=>f.type.startsWith('image/')).slice(0,30);$('clipPhotoCount').textContent=selectedClipPhotos.length?'Выбрано фото: '+selectedClipPhotos.length+' из 30':'Фото не выбраны'});
+$('chooseClipSong').addEventListener('click',()=> $('clipSong').click());
+$('clipSong').addEventListener('change',e=>{selectedClipSong=Array.from(e.target.files||[]).find(f=>f.type.startsWith('audio/'))||null;$('clipSongName').textContent=selectedClipSong?'🎵 Выбрана песня: '+selectedClipSong.name:'Песня не выбрана — клип будет без музыки'});
 function loadClipImage(file){return new Promise((resolve,reject)=>{const url=URL.createObjectURL(file),img=new Image();img.onload=()=>resolve({img,url});img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Не удалось открыть одну из фотографий'))};img.src=url})}
 $('makePhotoClip').onclick=async()=>{
  const button=$('makePhotoClip'),status=$('clipCreateStatus');
  if(!selectedClipPhotos.length){status.textContent='Сначала выбери хотя бы одну фотографию.';return}
  if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){status.textContent='Создание видео не поддерживается этим браузером. Попробуй Chrome или другой современный браузер.';return}
  button.disabled=true;status.textContent='Подготавливаем фотографии…';
- let loaded=[],timer=null,stream=null;
+ let loaded=[],timer=null,stream=null,audioContext=null,audioSource=null;
  try{
+  if(selectedClipSong){const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)throw new Error('В этом браузере нельзя добавить музыку. Попробуй Chrome или Safari.');audioContext=new AudioCtx();await audioContext.resume()}
   loaded=await Promise.all(selectedClipPhotos.map(loadClipImage));
   const canvas=document.createElement('canvas');canvas.width=720;canvas.height=1280;const ctx=canvas.getContext('2d');
   const duration=Number($('clipDuration').value)*1000,total=duration*loaded.length,fade=500;
@@ -307,16 +313,18 @@ $('makePhotoClip').onclick=async()=>{
    const title=$('clipTitle').value.trim();if(title){ctx.save();ctx.font='bold 38px Arial';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.lineWidth=5;ctx.strokeStyle='rgba(0,0,0,.7)';ctx.fillStyle='#fff';const words=title.split(/\s+/);let lines=[],line='';words.forEach(word=>{const test=line?line+' '+word:word;if(ctx.measureText(test).width>canvas.width-70&&line){lines.push(line);line=word}else line=test});if(line)lines.push(line);lines.slice(0,3).reverse().forEach((text,i)=>{const y=canvas.height-90-i*48;ctx.strokeText(text,canvas.width/2,y);ctx.fillText(text,canvas.width/2,y)});ctx.restore()}
   };
   const mime=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','video/mp4'].find(type=>MediaRecorder.isTypeSupported(type))||'';
-  stream=canvas.captureStream(30);const recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined),chunks=[];
+  stream=canvas.captureStream(30);
+  if(selectedClipSong){const audioBytes=await selectedClipSong.arrayBuffer(),audioBuffer=await audioContext.decodeAudioData(audioBytes);audioSource=audioContext.createBufferSource();audioSource.buffer=audioBuffer;audioSource.loop=true;const audioDestination=audioContext.createMediaStreamDestination();audioSource.connect(audioDestination);audioDestination.stream.getAudioTracks().forEach(track=>stream.addTrack(track))}
+  const recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined),chunks=[];
   const finished=new Promise((resolve,reject)=>{recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};recorder.onerror=()=>reject(new Error('Не удалось записать клип'));recorder.onstop=()=>resolve(new Blob(chunks,{type:recorder.mimeType||'video/webm'}))});
-  const started=performance.now();paint(0);recorder.start(250);
+  const started=performance.now();paint(0);recorder.start(250);if(audioSource)audioSource.start();
   timer=setInterval(()=>{const elapsed=performance.now()-started;if(elapsed>=total){clearInterval(timer);timer=null;recorder.stop()}else paint(elapsed)},33);
   status.textContent='Создаём клип… Не закрывай страницу.';
   const blob=await finished;if(!blob.size)throw new Error('Видео получилось пустым. Попробуй ещё раз.');
   const url=URL.createObjectURL(blob);clipUrls.push(url);appendClip(url,$('clipTitle').value.trim()||'Клип из фотографий',true);
   status.textContent='Готово! Клип добавлен в ленту. Нажми «Сохранить», чтобы скачать его.';
  }catch(error){if(timer)clearInterval(timer);status.textContent=error.message||'Не получилось создать клип.'}
- finally{loaded.forEach(item=>URL.revokeObjectURL(item.url));if(stream)stream.getTracks().forEach(track=>track.stop());button.disabled=false}
+ finally{loaded.forEach(item=>URL.revokeObjectURL(item.url));if(audioSource)try{audioSource.stop()}catch(e){}if(stream)stream.getTracks().forEach(track=>track.stop());if(audioContext)audioContext.close().catch(()=>{});button.disabled=false}
 };
 const globalFx=document.createElement('button');globalFx.type='button';globalFx.className='site-effect-button';globalFx.textContent='✨ Эффекты';globalFx.setAttribute('aria-label','Запустить декоративные эффекты на странице');globalFx.onclick=()=>launchSiteEffect(['hearts','stars','confetti'][Math.floor(Math.random()*3)]);document.body.append(globalFx);
 render();
