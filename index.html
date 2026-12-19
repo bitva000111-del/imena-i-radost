@@ -369,7 +369,7 @@ $('makePhotoClip').onclick=async()=>{
     ctx.save();
     const maxWidth=w-100,baseFont=38;
     ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
-    const rawWords=title.split(/\\s+/).filter(Boolean);
+    const rawWords=title.split(/\s+/).filter(Boolean);
     const words=[];
     rawWords.forEach(word=>{
      ctx.font='bold '+baseFont+'px Arial';
@@ -393,16 +393,16 @@ $('makePhotoClip').onclick=async()=>{
     lines.forEach((items,row)=>{
      const width=items.reduce((sum,item)=>sum+item.width,0)+Math.max(0,items.length-1)*ctx.measureText(' ').width;
      let x=(w-width)/2;
-     items.forEach(item=>{positions.push({...item,x:x+item.width/2,y:top+row*lineGap});x+=item.width+ctx.measureText(' ').width});
+     items.forEach((item,col)=>{positions.push({...item,x:x+item.width/2,y:top+row*lineGap,row,col});x+=item.width+ctx.measureText(' ').width});
     });
 
 
     const colors=['#ff4f91','#ffd166','#70e1f5','#b8ff6a','#d7a6ff','#ffffff','#ff9f68','#ff5e5b'];
     const lineDuration=total/Math.max(1,lines.length);
     positions.forEach((item,index)=>{
-     const row=Math.max(0,lines.findIndex(line=>line.some(entry=>entry.word===item.word&&entry===item)));
+     const row=item.row;
      const rowItems=lines[row]||[];
-     const col=Math.max(0,rowItems.indexOf(item));
+     const col=item.col;
      const stagger=Math.min(180,lineDuration*.08);
      const local=elapsed-row*lineDuration-col*stagger;
      const life=Math.max(500,lineDuration+stagger*Math.max(0,rowItems.length-1));
