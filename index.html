@@ -30,6 +30,18 @@
 @media(max-width:700px){.hero-home{grid-template-columns:1fr;min-height:0;margin:0 auto 16px;border-radius:20px}.hero-photo{min-height:390px;background-position:center 38%}.hero-copy{padding:27px 22px 30px}.hero-copy h1{font-size:clamp(36px,10vw,52px)}.home-actions{gap:10px}.home-action{padding:13px 17px}.hero-note{margin-top:14px}#app{padding:10px}.panel{padding:16px}}
 
 
+
+/* Наша история */
+.history-action{background:linear-gradient(100deg,#a65caa,#7046a8)}
+.history-help{margin:8px 0 14px;color:#987c96;font-size:13px;line-height:1.5}
+.history-previews{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px;margin:12px 0}
+.history-previews img{width:100%;height:88px;object-fit:cover;border-radius:10px}
+.history-result{max-width:900px;margin:20px auto;padding:18px;background:#fff9;border:1px solid #fff;border-radius:22px;box-shadow:0 8px 25px #9a5e8715}
+.history-result h2{text-align:center;margin:8px 0 18px}
+.history-story{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7;font-size:17px;margin:18px 4px}
+.history-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.history-gallery img{width:100%;height:180px;object-fit:cover;border-radius:13px}
+.history-back{display:block;margin:16px auto 0;border:1px solid #e8c9dd;border-radius:30px;padding:11px 20px;background:#fff;color:#78466f;font-weight:bold}
 </style></head>
 <body><main class="app" id="app">
 <header class="hero-home" id="homeHero">
@@ -43,6 +55,7 @@
    <button class="home-action female" data-home-tab="female"><span class="action-icon">👩🏻</span><span>Женские имена</span><span class="arrow">›</span></button>
    <button class="home-action male" data-home-tab="male"><span class="action-icon">👨🏻</span><span>Мужские имена</span><span class="arrow">›</span></button>
    <button class="home-action joy" data-home-tab="joy"><span class="action-icon">🎁</span><span>Порадовать</span><span class="arrow">›</span></button>
+   <button class="home-action history-action" id="openHistory"><span class="action-icon">📖</span><span>Наша история</span><span class="arrow">›</span></button>
   </div>
   <div class="hero-note">♡ Пусть в жизни будет больше радости! ♡</div>
  </div>
@@ -56,6 +69,16 @@
 <div class="effect-group"><b>🥰 Для родных</b><div class="effect-options"><button type="button" class="effect-option" data-effect="family">🏡 Тепло семьи</button><button type="button" class="effect-option" data-effect="flowers">🌸 Цветы</button><button type="button" class="effect-option" data-effect="hugs">🫶 Объятия</button></div></div>
 <div class="effect-group"><b>🎊 Праздничные</b><div class="effect-options"><button type="button" class="effect-option" data-effect="fireworks">🎆 Фейерверк</button><button type="button" class="effect-option" data-effect="balloons">🎈 Шарики</button><button type="button" class="effect-option" data-effect="gold">🌟 Золотой дождь</button></div></div>
 </div><div class="effect-actions"><button type="button" id="randomEffects">🎲 Случайный набор</button><button type="button" id="clearEffects">🚫 Без эффектов</button></div><p class="muted" id="effectsStatus" aria-live="polite">Эффекты не выбраны</p></div><button class="primary" id="create">✨ Создать поздравление</button></section>
+
+<section class="panel hidden" id="historyPanel">
+ <button class="section-back" type="button" id="historyHome">← Главная</button>
+ <h2>📖 Наша история</h2>
+ <p class="history-help">Выбери до 50 фотографий и напиши свою историю. Текст будет показан вместе с фотографиями.</p>
+ <div class="field"><label for="historyPhotos">Наши фотографии (до 50)</label><input id="historyPhotos" type="file" accept="image/*" multiple><p class="muted" id="historyPhotoCount" aria-live="polite">Фотографии не выбраны</p><div class="history-previews" id="historyPreviews"></div></div>
+ <div class="field"><label for="historyText">Расскажите вашу историю</label><textarea id="historyText" rows="9" placeholder="Напишите здесь вашу историю — как вы познакомились, важные моменты, смешные случаи, мечты..."></textarea></div>
+ <button class="primary" type="button" id="showHistory">❤️ Показать нашу историю</button>
+</section>
+<section class="history-result hidden" id="historyResult"><button class="section-back" type="button" id="editHistory">← Изменить историю</button><h2>Наша история ❤️</h2><div class="history-gallery" id="historyGallery"></div><div class="history-story" id="historyStory"></div></section>
 <p class="muted" style="text-align:center;margin-top:18px">💕 Дарите друг другу радость каждый день 💕</p></main>
 <section id="surprise" class="surprise hidden"><button class="close" id="close">✕ Закрыть</button><div class="surprise-content"><div class="heart" id="emoji">❤️</div><div style="letter-spacing:3px;font-size:12px">ОТ ВСЕГО СЕРДЦА</div><h1 id="heading">Анна, ты прекрасна!</h1><p id="subheading">🌹 Ты самая замечательная 🌹<br>💖 Никогда не забывай об этом 💖</p><img id="photoPreview" class="photo hidden" alt="Праздничная фотография"><button class="surprise-btn" id="reveal">Нажми сюда ❤️</button><div id="message" class="message hidden"></div><div class="tools"><button id="music">🎵 Включить музыку</button><button id="share">💌 Поделиться</button><button id="restart">↻ Создать ещё</button></div></div><audio id="musicPlayer" loop preload="none"></audio></section>
 <script>
@@ -79,5 +102,29 @@ $('create').onclick=()=>{const n=$('recipient').value.trim()||'дорогой ч
 $('reveal').onclick=()=>{$('message').classList.remove('hidden');$('reveal').textContent='Улыбнись! 💖';$('reveal').classList.add('hidden')};$('close').onclick=()=>{$('surprise').classList.add('hidden');stopMusic()};$('restart').onclick=()=>{$('surprise').classList.add('hidden');stopMusic();$('recipient').focus()};
 function stopMusic(){$('musicPlayer').pause();playing=false;$('music').textContent=musicURL?'▶️ Включить музыку':'🎵 Включить музыку'}
 $('music').onclick=async()=>{if(!musicURL){$('musicFile').click();return}if(playing){stopMusic();return}try{await $('musicPlayer').play();playing=true;$('music').textContent='🔇 Выключить музыку'}catch(e){$('music').textContent='Не удалось включить музыку'}};
-$('share').onclick=async()=>{if(navigator.share){try{await navigator.share({title:'Поздравление ❤️',text:fullText})}catch(e){}}else{try{await navigator.clipboard.writeText(fullText);$('share').textContent='✓ Текст скопирован'}catch(e){alert(fullText)}}};render();
+$('share').onclick=async()=>{if(navigator.share){try{await navigator.share({title:'Поздравление ❤️',text:fullText})}catch(e){}}else{try{await navigator.clipboard.writeText(fullText);$('share').textContent='✓ Текст скопирован'}catch(e){alert(fullText)}}};
+// Раздел «Наша история»: до 50 фотографий и текст, написанный пользователем.
+let historyFiles=[];
+const historyPhotoInput=$('historyPhotos');
+if(historyPhotoInput){
+ historyPhotoInput.addEventListener('change',()=>{
+  historyFiles=Array.from(historyPhotoInput.files||[]).filter(f=>f.type.startsWith('image/')).slice(0,50);
+  $('historyPhotoCount').textContent=historyFiles.length ? 'Выбрано фотографий: '+historyFiles.length+' из 50' : 'Фотографии не выбраны';
+  const box=$('historyPreviews');box.textContent='';
+  historyFiles.forEach(file=>{const img=document.createElement('img');img.alt='Фотография истории';img.src=URL.createObjectURL(file);box.append(img)});
+  if((historyPhotoInput.files||[]).length>50) $('historyPhotoCount').textContent='Выбраны первые 50 фотографий из '+historyPhotoInput.files.length;
+ });
+ $('openHistory').onclick=()=>{$('homeHero').classList.add('hidden');$('namesPanel').classList.add('hidden');$('joyPanel').classList.add('hidden');$('historyResult').classList.add('hidden');$('historyPanel').classList.remove('hidden');window.scrollTo(0,0)};
+ $('historyHome').onclick=()=>{$('historyPanel').classList.add('hidden');goHome()};
+ $('showHistory').onclick=()=>{
+  const story=$('historyText').value.trim();
+  if(!story&&!historyFiles.length){alert('Добавьте фотографии или напишите вашу историю.');return}
+  const gallery=$('historyGallery');gallery.textContent='';
+  historyFiles.forEach(file=>{const img=document.createElement('img');img.alt='Фотография нашей истории';img.src=URL.createObjectURL(file);gallery.append(img)});
+  $('historyStory').textContent=story;
+  $('historyPanel').classList.add('hidden');$('historyResult').classList.remove('hidden');window.scrollTo(0,0)
+ };
+ $('editHistory').onclick=()=>{$('historyResult').classList.add('hidden');$('historyPanel').classList.remove('hidden');window.scrollTo(0,0)};
+}
+render();
 </script></body></html>
