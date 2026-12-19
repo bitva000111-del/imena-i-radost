@@ -45,9 +45,7 @@
 #historyNarrator{display:block;margin:18px auto 4px;border:0;border-radius:30px;padding:13px 22px;background:linear-gradient(110deg,#e978ad,#9b65bb);color:#fff;font-size:16px;font-weight:bold;box-shadow:0 5px 16px #a65caa33}#historyNarrator:active{transform:scale(.98)}
 .clip-creator{display:grid;gap:10px;padding:14px;margin:0 0 14px;border:1px solid #efd6e7;border-radius:16px;background:#fff9}
 .clip-creator h3{margin:0}.clip-creator p{margin:0;color:#987c96;font-size:13px}.clip-creator input[type=text],.clip-duration-label select{width:100%;padding:11px;border:1px solid #e8cfe0;border-radius:11px;background:#fff;color:#633b61}
-.clip-photo-label{font-weight:bold;color:#78466f}
-.clip-photo-picker{display:block!important;visibility:visible!important;width:100%;min-height:54px;padding:10px;border:2px dashed #d88bb7;border-radius:12px;background:#fff;color:#633b61;font:14px Arial,sans-serif}
-.clip-photo-picker::file-selector-button{margin-right:12px;padding:11px 14px;border:0;border-radius:20px;background:linear-gradient(110deg,#e978ad,#9b65bb);color:#fff;font-weight:bold;cursor:pointer}
+.clip-photo-trigger{display:flex!important;align-items:center;justify-content:center;width:100%;min-height:58px;padding:14px;border:2px solid #c75c99;border-radius:14px;background:linear-gradient(110deg,#e978ad,#9b65bb);color:#fff;font-size:16px;font-weight:800;letter-spacing:.3px;box-shadow:0 5px 15px #d66b9a44;cursor:pointer;-webkit-appearance:none;appearance:none}
 .clip-creator>span{font-size:12px;color:#987c96}.clip-duration-label{display:grid;gap:6px;font-size:13px}
 .clip-creator button:disabled{opacity:.55;cursor:wait}.clip-download{border:0;background:#211b25b8;color:#fff;border-radius:24px;padding:10px;font: bold 13px Arial,sans-serif}
 /* Лента коротких вертикальных клипов */
@@ -126,7 +124,7 @@
  <div class="clip-creator">
   <h3>✨ Создать клип из фото</h3>
   <p>Выбери фотографии — соберём из них вертикальное видео.</p>
-  <label class="clip-photo-label" for="clipPhotos">📷 Выбери фотографии для клипа</label><input id="clipPhotos" class="clip-photo-picker" type="file" accept="image/*" multiple>
+  <button type="button" id="chooseClipPhotos" class="clip-photo-trigger">📷 ЗАГРУЗИТЬ ФОТОГРАФИИ</button><input id="clipPhotos" type="file" accept="image/*" multiple hidden>
   <span id="clipPhotoCount">Фото не выбраны</span>
   <input id="clipTitle" type="text" maxlength="90" placeholder="Подпись к клипу (необязательно)">
   <label class="clip-duration-label">Длительность каждого фото
@@ -285,6 +283,7 @@ $('clipsInput').addEventListener('change',e=>{
  e.target.value='';
 });
 let selectedClipPhotos=[];
+$('chooseClipPhotos').addEventListener('click',()=> $('clipPhotos').click());
 $('clipPhotos').addEventListener('change',e=>{selectedClipPhotos=Array.from(e.target.files||[]).filter(f=>f.type.startsWith('image/')).slice(0,30);$('clipPhotoCount').textContent=selectedClipPhotos.length?'Выбрано фото: '+selectedClipPhotos.length+' из 30':'Фото не выбраны'});
 function loadClipImage(file){return new Promise((resolve,reject)=>{const url=URL.createObjectURL(file),img=new Image();img.onload=()=>resolve({img,url});img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Не удалось открыть одну из фотографий'))};img.src=url})}
 $('makePhotoClip').onclick=async()=>{
