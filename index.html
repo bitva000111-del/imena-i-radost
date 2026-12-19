@@ -30,6 +30,19 @@
 @media(max-width:700px){.hero-home{grid-template-columns:1fr;min-height:0;margin:0 auto 16px;border-radius:20px}.hero-photo{min-height:390px;background-position:center 38%}.hero-copy{padding:27px 22px 30px}.hero-copy h1{font-size:clamp(36px,10vw,52px)}.home-actions{gap:10px}.home-action{padding:13px 17px}.hero-note{margin-top:14px}#app{padding:10px}.panel{padding:16px}}
 
 
+
+/* Настройка фона главной страницы */
+.background-tools{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-top:16px;padding:13px;border:1px solid #ffffff55;border-radius:16px;background:#160d2b55}
+.background-tools label{font-size:13px;font-weight:bold;color:white}
+.background-tools select,.background-tools button{width:auto;min-width:0;padding:10px 12px;border:1px solid #ffffff88;border-radius:12px;background:#ffffffed;color:#382344;font-size:14px}
+.background-tools input[type=file]{display:none}
+.background-tools .background-upload{display:inline-flex;align-items:center;justify-content:center;padding:10px 12px;border:1px solid #ffffff88;border-radius:12px;background:#ffffffed;color:#382344;font-size:14px;cursor:pointer}
+.background-hint{flex-basis:100%;margin:0;color:#ffffffc9;font-size:12px}
+.hero-photo{background-size:cover;background-repeat:no-repeat;background-position:center}
+.hero-photo.background-moving{animation:backgroundDrift 18s ease-in-out infinite alternate}
+@keyframes backgroundDrift{0%{background-position:0% 0%;transform:scale(1.02)}25%{background-position:100% 20%;transform:scale(1.07)}50%{background-position:70% 100%;transform:scale(1.04)}75%{background-position:0% 70%;transform:scale(1.08)}100%{background-position:100% 0%;transform:scale(1.02)}}
+@media(prefers-reduced-motion:reduce){.hero-photo.background-moving{animation:none}}
+
 </style></head>
 <body><main class="app" id="app">
 <header class="hero-home" id="homeHero">
@@ -45,6 +58,19 @@
    <button class="home-action joy" data-home-tab="joy"><span class="action-icon">🎁</span><span>Порадовать</span><span class="arrow">›</span></button>
   </div>
   <div class="hero-note">♡ Пусть в жизни будет больше радости! ♡</div>
+
+  <div class="background-tools" aria-label="Настройки фона главной страницы">
+   <label for="backgroundCategory">🎨 Фоны:</label>
+   <select id="backgroundCategory">
+    <option value="family">🏡 Семейные</option><option value="friends">🤝 Для друзей</option><option value="metal">🤘 Металл</option><option value="funny">😂 Смешные</option>
+   </select>
+   <select id="backgroundChoice" aria-label="Выбрать оформление"></select>
+   <button type="button" id="backgroundMotion" aria-pressed="false">↗ Автодвижение: выкл.</button>
+   <label class="background-upload" for="backgroundUpload">📱 Добавить с телефона</label>
+   <input id="backgroundUpload" type="file" accept="image/*">
+   <p class="background-hint" id="backgroundStatus" aria-live="polite">Выбери настроение или добавь свою фотографию.</p>
+  </div>
+
  </div>
 </header>
 <nav class="tabs"><button class="tab active" data-tab="female">🌷 Женские</button><button class="tab" data-tab="male">💙 Мужские</button><button class="tab" data-tab="joy">🎁 Порадовать</button></nav>
@@ -79,5 +105,36 @@ $('music').onclick=async()=>{if(!musicURL){$('musicFile').click();return}if(play
 function openSharedGreeting(payload){if(!payload||payload.version!==1)return false;try{const photos=Array.isArray(payload.photos)?payload.photos.filter(x=>typeof x==='string'&&x.startsWith('data:image/')):[];$('emoji').textContent=payload.emoji||'❤️';$('heading').textContent=payload.heading||'Поздравление ❤️';$('subheading').textContent=payload.subheading||'С теплом и самыми добрыми пожеланиями';$('message').textContent=payload.message||'';$('message').classList.remove('hidden');$('reveal').classList.add('hidden');$('photoPreview').innerHTML='';$('photoPreview').classList.toggle('hidden',!photos.length);photos.forEach((url,i)=>{const img=document.createElement('img');img.src=url;img.alt='Фотография '+(i+1);$('photoPreview').append(img)});selectedEffects.clear();(payload.effects||[]).forEach(x=>{if(effectSymbols[x])selectedEffects.add(x)});$('surprise').classList.remove('hidden');if(typeof payload.music==='string'&&payload.music.startsWith('data:audio/')){musicDataURL=payload.music;$('musicPlayer').src=musicDataURL;$('music').textContent='▶️ Включить музыку';musicURL=''}floaties();return true}catch(err){return false}}
 async function makeShareLink(){const payload={version:1,emoji:$('emoji').textContent,heading:$('heading').textContent,subheading:$('subheading').textContent,message:$('message').textContent,photos:photoURLs,effects:[...selectedEffects],music:musicDataURL||''};const url=location.href.split('#')[0]+'#greeting='+encodeURIComponent(JSON.stringify(payload));if(navigator.share){try{await navigator.share({title:'Поздравление ❤️',text:'Открой моё поздравление ❤️',url});return}catch(err){if(err&&err.name==='AbortError')return}}try{await navigator.clipboard.writeText(url);$('share').textContent='✓ Ссылка скопирована';setTimeout(()=>$('share').textContent='💌 Поделиться',2500)}catch(err){prompt('Скопируй ссылку на поздравление:',url)}}
 $('share').onclick=makeShareLink;
+
+const backgroundThemes={
+ family:[
+  {name:'Тёплый дом',hero:'linear-gradient(135deg,#815b48,#d8a878 55%,#f3d9ae)',photo:'linear-gradient(135deg,#f6d7a8,#a9b88b 48%,#805c4b)'},
+  {name:'Семейный сад',hero:'linear-gradient(135deg,#285b45,#91b77b 55%,#e6d9a1)',photo:'linear-gradient(145deg,#174d39,#7cab68 52%,#e6d69b)'},
+  {name:'Уютный вечер',hero:'linear-gradient(135deg,#49334f,#a66b65 55%,#e5b88e)',photo:'linear-gradient(135deg,#30243e,#9b625a 55%,#e4b17e)'}
+ ],
+ friends:[
+  {name:'Яркая дружба',hero:'linear-gradient(135deg,#087e8b,#36c2a5 50%,#f9c74f)',photo:'linear-gradient(135deg,#087e8b,#36c2a5 50%,#f9c74f)'},
+  {name:'Летняя тусовка',hero:'linear-gradient(135deg,#ff7b54,#ffb26b 50%,#f7e36d)',photo:'linear-gradient(135deg,#e85d45,#ffb26b 50%,#f7e36d)'},
+  {name:'Неоновые друзья',hero:'linear-gradient(135deg,#24205b,#7138a8 50%,#08bdbd)',photo:'linear-gradient(135deg,#17153f,#7138a8 50%,#08bdbd)'}
+ ],
+ metal:[
+  {name:'Чёрная сталь',hero:'linear-gradient(135deg,#101318,#59616b 48%,#171a20)',photo:'repeating-linear-gradient(135deg,#171b21 0 12px,#505761 13px 15px,#242a32 16px 30px)'},
+  {name:'Металл и огонь',hero:'linear-gradient(135deg,#171313,#702d20 50%,#d16a28)',photo:'linear-gradient(145deg,#171313,#4a2521 45%,#d16a28 78%,#f4b24c)'},
+  {name:'Холодный хром',hero:'linear-gradient(135deg,#242a33,#b8c2cc 48%,#414b56)',photo:'repeating-linear-gradient(115deg,#313943 0 10px,#aeb8c2 11px 14px,#59636d 15px 28px)'}
+ ],
+ funny:[
+  {name:'Ха-ха',hero:'linear-gradient(135deg,#ff5f6d,#ffc371 50%,#8bd3dd)',photo:'radial-gradient(circle at 20% 30%,#fff36d 0 8%,transparent 9%),radial-gradient(circle at 75% 65%,#ff7b9c 0 12%,transparent 13%),linear-gradient(135deg,#ff5f6d,#ffc371 55%,#8bd3dd)'},
+  {name:'Безумный праздник',hero:'linear-gradient(135deg,#8e44ad,#ff6b6b 50%,#f9ca24)',photo:'repeating-linear-gradient(45deg,#8e44ad 0 24px,#ff6b6b 24px 48px,#f9ca24 48px 72px,#1dd1a1 72px 96px)'},
+  {name:'Мемное настроение',hero:'linear-gradient(135deg,#34495e,#f1c40f 50%,#e67e22)',photo:'radial-gradient(circle at 30% 35%,#f1c40f 0 16%,transparent 17%),radial-gradient(circle at 70% 70%,#e67e22 0 18%,transparent 19%),linear-gradient(135deg,#34495e,#576574)'}
+ ]
+};
+function applyHomeBackground(theme){const hero=$('homeHero'),photo=hero.querySelector('.hero-photo');hero.style.background=theme.hero;photo.style.backgroundImage=theme.photo;photo.style.backgroundSize='cover';$('backgroundStatus').textContent='Выбран фон: '+theme.name}
+function fillBackgroundChoices(){const category=$('backgroundCategory').value,select=$('backgroundChoice');select.innerHTML='';backgroundThemes[category].forEach((theme,index)=>{const option=document.createElement('option');option.value=String(index);option.textContent=theme.name;select.append(option)});applyHomeBackground(backgroundThemes[category][0])}
+$('backgroundCategory').onchange=fillBackgroundChoices;
+$('backgroundChoice').onchange=()=>{const themes=backgroundThemes[$('backgroundCategory').value];applyHomeBackground(themes[Number($('backgroundChoice').value)]||themes[0])};
+$('backgroundMotion').onclick=()=>{const photo=$('homeHero').querySelector('.hero-photo'),enabled=!photo.classList.contains('background-moving');photo.classList.toggle('background-moving',enabled);$('backgroundMotion').textContent=enabled?'↗ Автодвижение: вкл.':'↗ Автодвижение: выкл.';$('backgroundMotion').setAttribute('aria-pressed',String(enabled))};
+$('backgroundUpload').onchange=e=>{const file=e.target.files&&e.target.files[0];if(!file)return;if(!file.type.startsWith('image/')){$('backgroundStatus').textContent='Выбери файл изображения.';return}const reader=new FileReader();reader.onload=()=>{const photo=$('homeHero').querySelector('.hero-photo');photo.style.backgroundImage='linear-gradient(90deg,transparent 55%,#32134455),url("'+String(reader.result).replace(/"/g,'%22')+'")';photo.style.backgroundSize='cover';$('backgroundStatus').textContent='Твоя фотография установлена как фон главной страницы.'};reader.onerror=()=>$('backgroundStatus').textContent='Не удалось открыть фотографию. Попробуй другой файл.';reader.readAsDataURL(file);e.target.value=''};
+fillBackgroundChoices();
+
 render();try{const raw=location.hash.startsWith('#greeting=')?decodeURIComponent(location.hash.slice(10)):'';if(raw)openSharedGreeting(JSON.parse(raw))}catch(err){console.warn('Не удалось открыть ссылку на поздравление',err)}
 </script></body></html>
