@@ -129,7 +129,7 @@
   <span id="clipPhotoCount">Фото не выбраны</span>
   <label class="clip-photo-trigger" for="clipSong" style="display:flex!important;min-height:58px;align-items:center;justify-content:center;cursor:pointer">🎵 ДОБАВИТЬ МУЗЫКУ С ТЕЛЕФОНА</label><input id="clipSong" type="file" accept="audio/*" style="display:block!important;visibility:visible!important;width:100%;min-height:48px;padding:8px;border:2px dashed #d88bb7;border-radius:12px;background:#fff;color:#633b61;font:14px Arial,sans-serif">
   <span id="clipSongName">Песня не выбрана — клип будет без музыки</span>
-  <input id="clipTitle" type="text" maxlength="90" placeholder="Подпись к клипу (необязательно)">
+  <input id="clipTitle" type="text" placeholder="Подпись к клипу — без ограничения по буквам (необязательно)">
   <label class="clip-duration-label">Длительность каждого фото
    <select id="clipDuration"><option value="2">2 секунды</option><option value="3" selected>3 секунды</option><option value="4">4 секунды</option></select>
   </label>
@@ -366,29 +366,56 @@ $('makePhotoClip').onclick=async()=>{
     }
    }
    const title=$('clipTitle').value.trim();if(title){
-    ctx.save();ctx.font='bold 38px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=5;ctx.strokeStyle='rgba(0,0,0,.75)';ctx.fillStyle='#fff';
-    const words=title.split(/\s+/);let lines=[],line='';
-    words.forEach(word=>{
-     const test=line?line+' '+word:word;
-     if((ctx.measureText(test).width>w-100||test.length>20)&&line){lines.push(line);line=word}
-     else line=test;
+    ctx.save();
+    const maxWidth=w-100,baseFont=38;
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
+    const rawWords=title.split(/\\s+/).filter(Boolean);
+    const words=[];
+    rawWords.forEach(word=>{
+     ctx.font='bold '+baseFont+'px Arial';
+     if(ctx.measureText(word).width<=maxWidth){words.push(word);return}
+     let part='';
+     for(const char of word){
+      if(part&&ctx.measureText(part+char).width>maxWidth){words.push(part);part=char}else part+=char;
+     }
+     if(part)words.push(part);
     });
-    if(line)lines.push(line);
-    const lineDuration=total/Math.max(1,lines.length);
-    const lineIndex=Math.min(lines.length-1,Math.floor(Math.max(0,elapsed)/lineDuration));
-    const lineElapsed=Math.max(0,elapsed-lineIndex*lineDuration);
-    const currentLine=lines[lineIndex]||'';
-    const typingDuration=lineDuration*.88;
-    const progress=Math.max(0,Math.min(1,lineElapsed/typingDuration));
-    const count=Math.min(currentLine.length,Math.floor(currentLine.length*progress));
-    const shown=currentLine.slice(0,count);
-    const edgeFade=Math.min(1,lineElapsed/220,(lineDuration-lineElapsed)/220);
-    ctx.globalAlpha=Math.max(0,edgeFade);
-    const y=h-105;
-    if(shown){ctx.strokeText(shown,w/2,y);ctx.fillText(shown,w/2,y)}
-    if(count<currentLine.length&&lineElapsed<typingDuration&&Math.floor(elapsed/350)%2===0){
-     const cursorX=w/2+ctx.measureText(shown).width/2+7;ctx.strokeText('|',cursorX,y);ctx.fillText('|',cursorX,y)
-    }
+    const fontSize=Math.min(baseFont,Math.max(18,Math.floor(maxWidth/Math.max(1,...words.map(word=>word.length))*.95)));
+    ctx.font='bold '+fontSize+'px Arial';
+    const lineGap=fontSize*1.35,lines=[];let current=[],lineWidth=0;
+    words.forEach(word=>{
+     const wordWidth=ctx.measureText(word).width,needed=current.length?ctx.measureText(' ').width+wordWidth:wordWidth;
+     if(current.length&&lineWidth+needed>maxWidth){lines.push(current);current=[];lineWidth=0}
+     current.push({word,width:wordWidth});lineWidth+=current.length>1?ctx.measureText(' ').width+wordWidth:wordWidth;
+    });
+    if(current.length)lines.push(current);
+    const positions=[];const top=h-115-(lines.length-1)*lineGap/2;
+    lines.forEach((items,row)=>{
+     const width=items.reduce((sum,item)=>sum+item.width,0)+Math.max(0,items.length-1)*ctx.measureText(' ').width;
+     let x=(w-width)/2;
+     items.forEach(item=>{positions.push({...item,x:x+item.width/2,y:top+row*lineGap});x+=item.width+ctx.measureText(' ').width});
+    });
+    const colors=['#ff4f91','#ffd166','#70e1f5','#b8ff6a','#d7a6ff','#ffffff','#ff9f68'];
+    const step=total/Math.max(1,positions.length),life=Math.max(850,Math.min(1900,step*1.8));
+    positions.forEach((item,index)=>{
+     const local=((elapsed-index*step)%life+life)%life,phase=local/life;
+     let scale=1,alpha=1,angle=0,dx=0,dy=0;
+     if(phase<.22){
+      const p=phase/.22,e=1-Math.pow(1-p,3);scale=.25+.75*e;dy=34*(1-e);angle=(1-e)*-.65;
+     }else if(phase<.70){
+      const blink=(Math.floor(local/115)+index)%5;
+      alpha=blink===0?.35:1;scale=1+Math.sin(local/95)*.035;
+     }else{
+      const p=(phase-.70)/.30,e=p*p;
+      angle=e*Math.PI*3;scale=1-e*.85;alpha=1-e;
+      dx=Math.cos(local/45+index)*e*34;dy=-e*45+Math.sin(local/38+index)*e*16;
+     }
+     const color=colors[(Math.floor(elapsed/125)+index*2)%colors.length];
+     ctx.save();ctx.translate(item.x+dx,item.y+dy);ctx.rotate(angle);ctx.scale(scale,scale);ctx.globalAlpha=alpha;
+     ctx.font='bold '+fontSize+'px Arial';ctx.lineWidth=Math.max(3,fontSize*.13);ctx.strokeStyle='rgba(0,0,0,.72)';ctx.fillStyle=color;
+     ctx.shadowColor=color;ctx.shadowBlur=14;ctx.strokeText(item.word,0,0);ctx.fillText(item.word,0,0);
+     ctx.restore();
+    });
     ctx.restore()
    }
   };
