@@ -200,7 +200,7 @@ if(historyPhotoInput){
   stopHistoryNarrator();
   const story=$('historyText').value.trim();
   if(!story&&!historyFiles.length){alert('Добавьте фотографии или напишите вашу историю.');return}
-  const gallery=$('historyGallery');gallery.textContent='';
+  const gallery=$('historyGallery');
   stopHistorySlideshow();historySlideUrls.forEach(url=>URL.revokeObjectURL(url));historySlideUrls=historyFiles.map(file=>URL.createObjectURL(file));historySlideIndex=0;
   gallery.hidden=!historySlideUrls.length;
   if(historySlideUrls.length)showHistorySlide(0);
