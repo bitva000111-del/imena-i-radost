@@ -39,8 +39,8 @@
 .history-result{max-width:900px;margin:20px auto;padding:18px;background:#fff9;border:1px solid #fff;border-radius:22px;box-shadow:0 8px 25px #9a5e8715}
 .history-result h2{text-align:center;margin:8px 0 18px}
 .history-story{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7;font-size:17px;margin:18px 4px}
-.history-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
-.history-gallery img{width:100%;height:180px;object-fit:cover;border-radius:13px}
+.history-gallery{display:block;max-width:760px;margin:0 auto 18px}
+.history-gallery .history-slide-frame{width:100%}.history-gallery img{width:100%;height:100%;object-fit:contain;border-radius:13px}
 .history-back{display:block;margin:16px auto 0;border:1px solid #e8c9dd;border-radius:30px;padding:11px 20px;background:#fff;color:#78466f;font-weight:bold}
 #historyNarrator{display:block;margin:18px auto 4px;border:0;border-radius:30px;padding:13px 22px;background:linear-gradient(110deg,#e978ad,#9b65bb);color:#fff;font-size:16px;font-weight:bold;box-shadow:0 5px 16px #a65caa33}#historyNarrator:active{transform:scale(.98)}
 /* Слайд-шоу и общие эффекты */
@@ -95,7 +95,7 @@
  <div class="field"><label for="historyText">Расскажите вашу историю</label><textarea id="historyText" rows="9" placeholder="Напишите здесь вашу историю — как вы познакомились, важные моменты, смешные случаи, мечты..."></textarea></div>
  <button class="primary" type="button" id="showHistory">❤️ Показать нашу историю</button>
 </section>
-<section class="history-result hidden" id="historyResult"><button class="section-back" type="button" id="editHistory">← Изменить историю</button><h2>Наша история ❤️</h2><div class="history-slideshow" id="historySlideshow" hidden><div class="history-slide-frame"><img id="historySlideImage" alt="Слайд-шоу нашей истории"></div><div class="history-slide-controls"><button type="button" id="historyPrev">← Назад</button><span class="history-slide-count" id="historySlideCount">0 / 0</span><button type="button" id="historyNext">Вперёд →</button><button type="button" id="historyPlay">▶ Слайд-шоу</button></div></div><div class="history-effect-controls"><button type="button" id="historyHearts">💗 Дождь из сердечек</button><button type="button" id="historyStars">✨ Звёздный дождь</button><button type="button" id="historyConfetti">🎉 Конфетти</button></div><div class="history-gallery" id="historyGallery"></div><div class="history-story" id="historyStory"></div><button class="history-back" type="button" id="historyNarrator">🎙️ Рассказать нашу историю</button></section>
+<section class="history-result hidden" id="historyResult"><button class="section-back" type="button" id="editHistory">← Изменить историю</button><h2>Наша история ❤️</h2><div class="history-gallery history-slideshow" id="historyGallery" hidden><div class="history-slide-frame"><img id="historySlideImage" alt="Фотография нашей истории"></div><div class="history-slide-controls"><button type="button" id="historyPrev">← Назад</button><span class="history-slide-count" id="historySlideCount">0 / 0</span><button type="button" id="historyNext">Вперёд →</button><button type="button" id="historyPlay">▶ Автопоказ</button></div></div><div class="history-effect-controls"><button type="button" id="historyHearts">💗 Дождь из сердечек</button><button type="button" id="historyStars">✨ Звёздный дождь</button><button type="button" id="historyConfetti">🎉 Конфетти</button></div><div class="history-story" id="historyStory"></div><button class="history-back" type="button" id="historyNarrator">🎙️ Рассказать нашу историю</button></section>
 <p class="muted" style="text-align:center;margin-top:18px">💕 Дарите друг другу радость каждый день 💕</p></main>
 <section id="surprise" class="surprise hidden"><button class="close" id="close">✕ Закрыть</button><div class="surprise-content"><div class="heart" id="emoji">❤️</div><div style="letter-spacing:3px;font-size:12px">ОТ ВСЕГО СЕРДЦА</div><h1 id="heading">Анна, ты прекрасна!</h1><p id="subheading">🌹 Ты самая замечательная 🌹<br>💖 Никогда не забывай об этом 💖</p><img id="photoPreview" class="photo hidden" alt="Праздничная фотография"><button class="surprise-btn" id="reveal">Нажми сюда ❤️</button><div id="message" class="message hidden"></div><div class="tools"><button id="music">🎵 Включить музыку</button><button id="narrator">🎙️ Включить рассказчика</button><button id="share">💌 Поделиться</button><button id="restart">↻ Создать ещё</button></div></div><audio id="musicPlayer" loop preload="none"></audio></section>
 <script>
@@ -202,9 +202,8 @@ if(historyPhotoInput){
   if(!story&&!historyFiles.length){alert('Добавьте фотографии или напишите вашу историю.');return}
   const gallery=$('historyGallery');gallery.textContent='';
   stopHistorySlideshow();historySlideUrls.forEach(url=>URL.revokeObjectURL(url));historySlideUrls=historyFiles.map(file=>URL.createObjectURL(file));historySlideIndex=0;
-  $('historySlideshow').hidden=!historySlideUrls.length;
+  gallery.hidden=!historySlideUrls.length;
   if(historySlideUrls.length)showHistorySlide(0);
-  historyFiles.forEach((file,i)=>{const img=document.createElement('img');img.alt='Фотография нашей истории';img.src=historySlideUrls[i];img.onclick=()=>{$('historySlideshow').hidden=false;showHistorySlide(i);$('historySlideshow').scrollIntoView({behavior:'smooth',block:'center'})};gallery.append(img)});
   $('historyStory').textContent=story;
   $('historyPanel').classList.add('hidden');$('historyResult').classList.remove('hidden');window.scrollTo(0,0)
  };
