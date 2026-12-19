@@ -52,8 +52,8 @@
 .history-slide-controls button,.site-effect-button{border:1px solid #e8c9dd;border-radius:24px;padding:10px 15px;background:#fff;color:#78466f;font-weight:bold}
 .history-slide-count{min-width:76px;text-align:center;color:#78466f;font-size:13px}
 .history-effect-controls{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:12px 0}
-.site-effect-button{position:fixed;right:14px;bottom:14px;z-index:8;background:linear-gradient(110deg,#ffdfed,#eee0ff);box-shadow:0 5px 18px #8d4c8b33}
-.site-particle{position:fixed;z-index:30;pointer-events:none;bottom:-45px;animation:siteFloat var(--duration,5s) ease-out forwards}
+.site-effect-button{position:fixed;right:14px;bottom:14px;z-index:99998;background:linear-gradient(110deg,#ffdfed,#eee0ff);box-shadow:0 5px 18px #8d4c8b33}
+.site-particle{display:block;position:fixed;z-index:99999;pointer-events:none;left:0;bottom:-45px;line-height:1;will-change:transform,opacity;animation:siteFloat var(--duration,5s) ease-out forwards}
 @keyframes siteFloat{to{transform:translateY(-115vh) rotate(420deg);opacity:0}}
 @keyframes slideFade{from{opacity:.25;transform:scale(.985)}to{opacity:1;transform:scale(1)}}
 .history-gallery img{cursor:pointer;transition:transform .25s ease,box-shadow .25s ease}
@@ -160,7 +160,7 @@ function launchSiteEffect(kind){
  const symbols={hearts:['💗','💕','❤️','💖'],stars:['✨','⭐','🌟','💫'],confetti:['🎉','🎊','🎈','🥳']}[kind]||['✨'];
  for(let i=0;i<34;i++)setTimeout(()=>{
   const el=document.createElement('span');el.className='site-particle';el.textContent=symbols[Math.floor(Math.random()*symbols.length)];
-  el.style.left=Math.random()*100+'vw';el.style.fontSize=(18+Math.random()*24)+'px';el.style.setProperty('--duration',(3.5+Math.random()*3)+'s');
+  el.style.position='fixed';el.style.display='block';el.style.left=Math.random()*100+'vw';el.style.bottom='-45px';el.style.zIndex='99999';el.style.pointerEvents='none';el.style.lineHeight='1';el.style.fontSize=(18+Math.random()*24)+'px';const duration=3.5+Math.random()*3;el.style.setProperty('--duration',duration+'s');el.style.animation='siteFloat '+duration+'s ease-out forwards';
   document.body.append(el);setTimeout(()=>el.remove(),7500);
  },i*65);
 }
