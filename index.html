@@ -43,6 +43,10 @@
 .history-gallery .history-slide-frame{width:100%}.history-gallery img{width:100%;height:100%;object-fit:contain;border-radius:13px}
 .history-back{display:block;margin:16px auto 0;border:1px solid #e8c9dd;border-radius:30px;padding:11px 20px;background:#fff;color:#78466f;font-weight:bold}
 #historyNarrator{display:block;margin:18px auto 4px;border:0;border-radius:30px;padding:13px 22px;background:linear-gradient(110deg,#e978ad,#9b65bb);color:#fff;font-size:16px;font-weight:bold;box-shadow:0 5px 16px #a65caa33}#historyNarrator:active{transform:scale(.98)}
+.clip-creator{display:grid;gap:10px;padding:14px;margin:0 0 14px;border:1px solid #efd6e7;border-radius:16px;background:#fff9}
+.clip-creator h3{margin:0}.clip-creator p{margin:0;color:#987c96;font-size:13px}.clip-creator input[type=text],.clip-duration-label select{width:100%;padding:11px;border:1px solid #e8cfe0;border-radius:11px;background:#fff;color:#633b61}
+.clip-creator>span{font-size:12px;color:#987c96}.clip-duration-label{display:grid;gap:6px;font-size:13px}
+.clip-creator button:disabled{opacity:.55;cursor:wait}.clip-download{border:0;background:#211b25b8;color:#fff;border-radius:24px;padding:10px;font: bold 13px Arial,sans-serif}
 /* Лента коротких вертикальных клипов */
 .clips-panel{margin:18px auto;max-width:620px;background:rgba(255,255,255,.82);border:1px solid #fff;border-radius:22px;padding:14px;box-shadow:0 8px 25px #9a5e8715}
 .clips-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:4px 4px 14px}.clips-top h2{margin:0}.clips-top p{margin:4px 0 0;font-size:13px;color:#987c96}
@@ -116,6 +120,18 @@
 <section class="history-result hidden" id="historyResult"><button class="section-back" type="button" id="editHistory">← Изменить историю</button><h2>Наша история ❤️</h2><div class="history-gallery history-slideshow" id="historyGallery" hidden><div class="history-slide-frame"><img id="historySlideImage" alt="Фотография нашей истории"></div><div class="history-slide-controls"><button type="button" id="historyPrev">← Назад</button><span class="history-slide-count" id="historySlideCount">0 / 0</span><button type="button" id="historyNext">Вперёд →</button><button type="button" id="historyPlay">▶ Автопоказ</button></div></div><div class="history-effect-controls"><button type="button" id="historyHearts">💗 Дождь из сердечек</button><button type="button" id="historyStars">✨ Звёздный дождь</button><button type="button" id="historyConfetti">🎉 Конфетти</button></div><div class="history-story" id="historyStory"></div><button class="history-back" type="button" id="historyNarrator">🎙️ Рассказать нашу историю</button></section>
 <section class="clips-panel hidden" id="clipsPanel">
  <div class="clips-top"><button class="section-back" type="button" id="clipsBack">← Главная</button><div><h2>🎬 Клипы</h2><p>Короткие видео — листай вверх, как в TikTok</p></div><label class="clips-upload">＋ Добавить клипы<input id="clipsInput" type="file" accept="video/*" multiple hidden></label></div>
+ <div class="clip-creator">
+  <h3>✨ Создать клип из фото</h3>
+  <p>Выбери фотографии — соберём из них вертикальное видео.</p>
+  <label class="clips-upload">📷 Выбрать фото<input id="clipPhotos" type="file" accept="image/*" multiple hidden></label>
+  <span id="clipPhotoCount">Фото не выбраны</span>
+  <input id="clipTitle" type="text" maxlength="90" placeholder="Подпись к клипу (необязательно)">
+  <label class="clip-duration-label">Длительность каждого фото
+   <select id="clipDuration"><option value="2">2 секунды</option><option value="3" selected>3 секунды</option><option value="4">4 секунды</option></select>
+  </label>
+  <button type="button" id="makePhotoClip" class="clips-upload">🎞️ Создать клип</button>
+  <p id="clipCreateStatus" aria-live="polite"></p>
+ </div>
  <div class="clips-feed" id="clipsFeed"><div class="clips-empty">🎥<br>Загрузи свои видео, чтобы создать ленту клипов.</div></div>
 </section>
 <p class="muted" style="text-align:center;margin-top:18px">💕 Дарите друг другу радость каждый день 💕</p></main>
@@ -240,32 +256,66 @@ if(historyPhotoInput){
  $('historyConfetti').onclick=()=>launchSiteEffect('confetti');
 
 }
-// Локальная лента коротких клипов
+// Локальная лента коротких клипов и создание клипа из фотографий
 let clipUrls=[];
 function closeClips(){document.querySelectorAll('#clipsFeed video').forEach(v=>v.pause());$('clipsPanel').classList.add('hidden');$('homeHero').classList.remove('hidden');$('namesPanel').classList.add('hidden');$('joyPanel').classList.add('hidden');$('historyPanel').classList.add('hidden');$('historyResult').classList.add('hidden');document.querySelector('.tabs').classList.remove('hidden');window.scrollTo(0,0)}
 function openClips(){ $('homeHero').classList.add('hidden');$('namesPanel').classList.add('hidden');$('joyPanel').classList.add('hidden');$('historyPanel').classList.add('hidden');$('historyResult').classList.add('hidden');document.querySelector('.tabs').classList.add('hidden');$('clipsPanel').classList.remove('hidden');window.scrollTo(0,0)}
 $('openClips').onclick=openClips;$('clipsBack').onclick=closeClips;
-$('clipsInput').addEventListener('change',e=>{
- const files=Array.from(e.target.files||[]).filter(f=>f.type.startsWith('video/'));
- if(!files.length)return;
+function appendClip(url,title,downloadable=false){
  const feed=$('clipsFeed');if(feed.querySelector('.clips-empty'))feed.textContent='';
- files.forEach(file=>{
-  const url=URL.createObjectURL(file);clipUrls.push(url);
-  const card=document.createElement('article');card.className='clip-card';
-  const video=document.createElement('video');video.src=url;video.controls=false;video.playsInline=true;video.loop=true;video.muted=true;video.preload='metadata';
-  const gradient=document.createElement('div');gradient.className='clip-gradient';
-  const caption=document.createElement('div');caption.className='clip-caption';caption.innerHTML='<strong>Мой клип</strong>';
-  const actions=document.createElement('div');actions.className='clip-actions';
-  const like=document.createElement('button');like.type='button';like.innerHTML='♡<span>Нравится</span>';let liked=false;like.onclick=()=>{liked=!liked;like.innerHTML=(liked?'❤️':'♡')+'<span>'+(liked?'Нравится · 1':'Нравится')+'</span>'};
-  const comment=document.createElement('button');comment.type='button';comment.innerHTML='💬<span>Комментировать</span>';comment.onclick=()=>{const value=prompt('Напиши комментарий к клипу:');if(value&&value.trim()){let box=card.querySelector('.clip-comment');if(!box){box=document.createElement('div');box.className='clip-comment';card.append(box)}const line=document.createElement('div');line.textContent='💬 '+value.trim();box.append(line)}};
-  const pause=document.createElement('button');pause.type='button';pause.innerHTML='Ⅱ<span>Пауза</span>';pause.onclick=()=>{if(video.paused){video.play();pause.innerHTML='Ⅱ<span>Пауза</span>'}else{video.pause();pause.innerHTML='▶<span>Смотреть</span>'}};
-  actions.append(like,comment,pause);
-  const sound=document.createElement('button');sound.type='button';sound.className='clip-sound';sound.textContent='🔇 Звук';sound.onclick=()=>{video.muted=!video.muted;sound.textContent=video.muted?'🔇 Звук':'🔊 Звук'};
-  card.append(video,gradient,caption,actions,sound);feed.append(card);
- });
+ const card=document.createElement('article');card.className='clip-card';
+ const video=document.createElement('video');video.src=url;video.controls=false;video.playsInline=true;video.loop=true;video.muted=true;video.preload='metadata';
+ const gradient=document.createElement('div');gradient.className='clip-gradient';
+ const caption=document.createElement('div');caption.className='clip-caption';const strong=document.createElement('strong');strong.textContent=title||'Мой клип';caption.append(strong);
+ const actions=document.createElement('div');actions.className='clip-actions';
+ const like=document.createElement('button');like.type='button';like.innerHTML='♡<span>Нравится</span>';let liked=false;like.onclick=()=>{liked=!liked;like.innerHTML=(liked?'❤️':'♡')+'<span>'+(liked?'Нравится · 1':'Нравится')+'</span>'};
+ const comment=document.createElement('button');comment.type='button';comment.innerHTML='💬<span>Комментировать</span>';comment.onclick=()=>{const value=prompt('Напиши комментарий к клипу:');if(value&&value.trim()){let box=card.querySelector('.clip-comment');if(!box){box=document.createElement('div');box.className='clip-comment';card.append(box)}const line=document.createElement('div');line.textContent='💬 '+value.trim();box.append(line)}};
+ const pause=document.createElement('button');pause.type='button';pause.innerHTML='Ⅱ<span>Пауза</span>';pause.onclick=()=>{if(video.paused){video.play().catch(()=>{});pause.innerHTML='Ⅱ<span>Пауза</span>'}else{video.pause();pause.innerHTML='▶<span>Смотреть</span>'}};
+ actions.append(like,comment,pause);
+ if(downloadable){const save=document.createElement('button');save.type='button';save.className='clip-download';save.textContent='⬇ Сохранить';save.onclick=()=>{const a=document.createElement('a');a.href=url;a.download='moy-klik.webm';a.click()};actions.append(save)}
+ const sound=document.createElement('button');sound.type='button';sound.className='clip-sound';sound.textContent='🔇 Звук';sound.onclick=()=>{video.muted=!video.muted;sound.textContent=video.muted?'🔇 Звук':'🔊 Звук'};
+ card.append(video,gradient,caption,actions,sound);feed.append(card);
+ if('IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){document.querySelectorAll('#clipsFeed video').forEach(other=>{if(other!==video)other.pause()});video.play().catch(()=>{})}else video.pause()}),{root:feed,threshold:.65});observer.observe(card)}
+}
+$('clipsInput').addEventListener('change',e=>{
+ Array.from(e.target.files||[]).filter(f=>f.type.startsWith('video/')).forEach(file=>{const url=URL.createObjectURL(file);clipUrls.push(url);appendClip(url,'Мой клип')});
  e.target.value='';
- if('IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{const v=entry.target.querySelector('video');if(!v)return;if(entry.isIntersecting){document.querySelectorAll('#clipsFeed video').forEach(other=>{if(other!==v)other.pause()});v.play().catch(()=>{})}else v.pause()}),{root:$('clipsFeed'),threshold:.65});feed.querySelectorAll('.clip-card').forEach(card=>observer.observe(card))}
 });
+let selectedClipPhotos=[];
+$('clipPhotos').addEventListener('change',e=>{selectedClipPhotos=Array.from(e.target.files||[]).filter(f=>f.type.startsWith('image/')).slice(0,30);$('clipPhotoCount').textContent=selectedClipPhotos.length?'Выбрано фото: '+selectedClipPhotos.length+' из 30':'Фото не выбраны'});
+function loadClipImage(file){return new Promise((resolve,reject)=>{const url=URL.createObjectURL(file),img=new Image();img.onload=()=>resolve({img,url});img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Не удалось открыть одну из фотографий'))};img.src=url})}
+$('makePhotoClip').onclick=async()=>{
+ const button=$('makePhotoClip'),status=$('clipCreateStatus');
+ if(!selectedClipPhotos.length){status.textContent='Сначала выбери хотя бы одну фотографию.';return}
+ if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){status.textContent='Создание видео не поддерживается этим браузером. Попробуй Chrome или другой современный браузер.';return}
+ button.disabled=true;status.textContent='Подготавливаем фотографии…';
+ let loaded=[],timer=null,stream=null;
+ try{
+  loaded=await Promise.all(selectedClipPhotos.map(loadClipImage));
+  const canvas=document.createElement('canvas');canvas.width=720;canvas.height=1280;const ctx=canvas.getContext('2d');
+  const duration=Number($('clipDuration').value)*1000,total=duration*loaded.length,fade=500;
+  const draw=(index,alpha=1)=>{
+   const img=loaded[index].img,scale=Math.max(canvas.width/img.width,canvas.height/img.height),w=img.width*scale,h=img.height*scale;
+   ctx.save();ctx.globalAlpha=alpha;ctx.drawImage(img,(canvas.width-w)/2,(canvas.height-h)/2,w,h);ctx.restore();
+  };
+  const paint=elapsed=>{
+   const index=Math.min(loaded.length-1,Math.floor(elapsed/duration)),within=elapsed-index*duration;
+   ctx.fillStyle='#111';ctx.fillRect(0,0,canvas.width,canvas.height);draw(index);
+   if(index>0&&within<fade){ctx.fillStyle='#111';ctx.fillRect(0,0,canvas.width,canvas.height);draw(index-1,Math.max(0,1-within/fade));draw(index,Math.min(1,within/fade))}
+   const title=$('clipTitle').value.trim();if(title){ctx.save();ctx.font='bold 38px Arial';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.lineWidth=5;ctx.strokeStyle='rgba(0,0,0,.7)';ctx.fillStyle='#fff';const words=title.split(/\s+/);let lines=[],line='';words.forEach(word=>{const test=line?line+' '+word:word;if(ctx.measureText(test).width>canvas.width-70&&line){lines.push(line);line=word}else line=test});if(line)lines.push(line);lines.slice(0,3).reverse().forEach((text,i)=>{const y=canvas.height-90-i*48;ctx.strokeText(text,canvas.width/2,y);ctx.fillText(text,canvas.width/2,y)});ctx.restore()}
+  };
+  const mime=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','video/mp4'].find(type=>MediaRecorder.isTypeSupported(type))||'';
+  stream=canvas.captureStream(30);const recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined),chunks=[];
+  const finished=new Promise((resolve,reject)=>{recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};recorder.onerror=()=>reject(new Error('Не удалось записать клип'));recorder.onstop=()=>resolve(new Blob(chunks,{type:recorder.mimeType||'video/webm'}))});
+  const started=performance.now();paint(0);recorder.start(250);
+  timer=setInterval(()=>{const elapsed=performance.now()-started;if(elapsed>=total){clearInterval(timer);timer=null;recorder.stop()}else paint(elapsed)},33);
+  status.textContent='Создаём клип… Не закрывай страницу.';
+  const blob=await finished;if(!blob.size)throw new Error('Видео получилось пустым. Попробуй ещё раз.');
+  const url=URL.createObjectURL(blob);clipUrls.push(url);appendClip(url,$('clipTitle').value.trim()||'Клип из фотографий',true);
+  status.textContent='Готово! Клип добавлен в ленту. Нажми «Сохранить», чтобы скачать его.';
+ }catch(error){if(timer)clearInterval(timer);status.textContent=error.message||'Не получилось создать клип.'}
+ finally{loaded.forEach(item=>URL.revokeObjectURL(item.url));if(stream)stream.getTracks().forEach(track=>track.stop());button.disabled=false}
+};
 const globalFx=document.createElement('button');globalFx.type='button';globalFx.className='site-effect-button';globalFx.textContent='✨ Эффекты';globalFx.setAttribute('aria-label','Запустить декоративные эффекты на странице');globalFx.onclick=()=>launchSiteEffect(['hearts','stars','confetti'][Math.floor(Math.random()*3)]);document.body.append(globalFx);
 render();
 </script></body></html>
