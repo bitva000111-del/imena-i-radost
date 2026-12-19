@@ -335,10 +335,12 @@ $('makePhotoClip').onclick=async()=>{
    const img=loaded[index].img,scale=Math.max(canvas.width/img.width,canvas.height/img.height),w=img.width*scale,h=img.height*scale;
    ctx.save();ctx.globalAlpha=alpha;ctx.drawImage(img,(canvas.width-w)/2,(canvas.height-h)/2,w,h);ctx.restore();
   };
-  const chosenTransitions=transitionChecks().filter(input=>input.checked).map(input=>input.value);\n  if(!chosenTransitions.length)throw new Error('Выбери хотя бы один переход.');
+  const chosenTransitions=transitionChecks().filter(input=>input.checked).map(input=>input.value);
+  if(!chosenTransitions.length)throw new Error('Выбери хотя бы один переход.');
   const paint=elapsed=>{
    const index=Math.min(loaded.length-1,Math.floor(elapsed/duration)),within=elapsed-index*duration;
-   const p=index>0&&within<fade?Math.max(0,Math.min(1,within/fade)):1,e=p*p*(3-2*p),w=canvas.width,h=canvas.height;\n   const transition=index>0?chosenTransitions[(index-1)%chosenTransitions.length]:chosenTransitions[0];
+   const p=index>0&&within<fade?Math.max(0,Math.min(1,within/fade)):1,e=p*p*(3-2*p),w=canvas.width,h=canvas.height;
+   const transition=index>0?chosenTransitions[(index-1)%chosenTransitions.length]:chosenTransitions[0];
    ctx.fillStyle='#111';ctx.fillRect(0,0,w,h);
    if(index===0||p>=1)draw(index);
    else{
