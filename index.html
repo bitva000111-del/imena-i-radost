@@ -133,11 +133,27 @@
   <label class="clip-duration-label">Длительность каждого фото
    <select id="clipDuration"><option value="2">2 секунды</option><option value="3" selected>3 секунды</option><option value="4">4 секунды</option></select>
   </label>
-  <label class="clip-duration-label">✨ Стиль перехода между фотографиями
-   <select id="clipTransition">
-    <option value="fade">💗 Плавное растворение и наложение</option><option value="zoom">🌸 Мягкое приближение</option><option value="zoomout">🌷 Раскрытие издалека</option><option value="left">➡️ Скольжение слева направо</option><option value="right">⬅️ Скольжение справа налево</option><option value="up">⬆️ Подъём вверх</option><option value="down">⬇️ Плавное раскрытие вниз</option><option value="wipe">🎞️ Кинематографическая шторка</option><option value="circle">💫 Круговое раскрытие</option><option value="blur">☁️ Растворение с размытием</option><option value="rotate">🦋 Поворот и появление</option><option value="flip">💎 Объёмный переворот</option><option value="diagonal">✨ Диагональное раскрытие</option><option value="soft">💕 Двойное мягкое наложение</option>
-   </select>
-  </label>
+  <div class="clip-duration-label">
+   ✨ Выбери переходы между фотографиями (можно несколько)
+   <label style="display:flex;gap:8px;align-items:center;margin:10px 0;font-weight:bold"><input type="checkbox" id="clipTransitionAll"> 🌈 Использовать все переходы</label>
+   <div id="clipTransitionChoices" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-top:10px">
+    <label><input type="checkbox" name="clipTransitionChoice" value="fade" checked> 💗 Плавное растворение</label>
+    <label><input type="checkbox" name="clipTransitionChoice" value="zoom"> 🌸 Мягкое приближение</label>
+    <label><input type="checkbox" name="clipTransitionChoice" value="zoomout"> 🌷 Раскрытие издалека</label>
+    <label><input type="checkbox" name="clipTransitionChoice" value="left"> ➡️ Скольжение слева</label>
+    <label><input type="checkbox" name="clipTransitionChoice" value="right"> ⬅️ Скольжение справа</label>
+    <label><input type="checkbox" name="clipTransitionChoice" value="up"> ⬆️ Подъём вверх</label>
+    <label><input type="checkbox" name="clipTransitionChoice" value="down"> ⬇️ Раскрытие вниз</label>
+    <label><input type="checkbox" name="clipTransitionChoice" value="wipe"> 🎞️ Кинематографическая шторка</label>
+    <label><input type="checkbox" name="clipTransitionChoice" value="circle"> 💫 Круговое раскрытие</label>
+    <label><input type="checkbox" name="clipTransitionChoice" value="blur"> ☁️ Растворение с размытием</label>
+    <label><input type="checkbox" name="clipTransitionChoice" value="rotate"> 🦋 Поворот и появление</label>
+    <label><input type="checkbox" name="clipTransitionChoice" value="flip"> 💎 Объёмный переворот</label>
+    <label><input type="checkbox" name="clipTransitionChoice" value="diagonal"> ✨ Диагональное раскрытие</label>
+    <label><input type="checkbox" name="clipTransitionChoice" value="soft"> 💕 Двойное мягкое наложение</label>
+   </div>
+   <small style="display:block;margin-top:8px">Отмеченные эффекты будут по очереди применяться при смене фотографий.</small>
+  </div>
   <button type="button" id="makePhotoClip" class="clips-upload">🎞️ Создать клип</button>
   <p id="clipCreateStatus" aria-live="polite"></p>
  </div>
@@ -291,6 +307,15 @@ $('clipsInput').addEventListener('change',e=>{
  e.target.value='';
 });
 let selectedClipPhotos=[],selectedClipSong=null;
+const transitionAll=$('clipTransitionAll');
+const transitionChecks=()=>Array.from(document.querySelectorAll('input[name="clipTransitionChoice"]'));
+transitionAll.addEventListener('change',()=>{
+ transitionChecks().forEach(input=>input.checked=transitionAll.checked);
+});
+transitionChecks().forEach(input=>input.addEventListener('change',()=>{
+ transitionAll.checked=transitionChecks().every(item=>item.checked);
+}));
+
 $('chooseClipPhotos').addEventListener('click',()=> $('clipPhotos').click());
 $('clipPhotos').addEventListener('change',e=>{selectedClipPhotos=Array.from(e.target.files||[]).filter(f=>f.type.startsWith('image/')).slice(0,30);$('clipPhotoCount').textContent=selectedClipPhotos.length?'Выбрано фото: '+selectedClipPhotos.length+' из 30':'Фото не выбраны'});
 $('clipSong').addEventListener('change',e=>{selectedClipSong=Array.from(e.target.files||[]).find(f=>f.type.startsWith('audio/'))||null;$('clipSongName').textContent=selectedClipSong?'🎵 Выбрана песня: '+selectedClipSong.name:'Песня не выбрана — клип будет без музыки'});
@@ -305,15 +330,15 @@ $('makePhotoClip').onclick=async()=>{
   if(selectedClipSong){const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)throw new Error('В этом браузере нельзя добавить музыку. Попробуй Chrome или Safari.');audioContext=new AudioCtx();await audioContext.resume()}
   loaded=await Promise.all(selectedClipPhotos.map(loadClipImage));
   const canvas=document.createElement('canvas');canvas.width=720;canvas.height=1280;const ctx=canvas.getContext('2d');
-  const duration=Number($('clipDuration').value)*1000,total=duration*loaded.length,fade=500;
+  const duration=Number($('clipDuration').value)*1000,total=duration*loaded.length,fade=Math.min(1200,duration*.72);
   const draw=(index,alpha=1)=>{
    const img=loaded[index].img,scale=Math.max(canvas.width/img.width,canvas.height/img.height),w=img.width*scale,h=img.height*scale;
    ctx.save();ctx.globalAlpha=alpha;ctx.drawImage(img,(canvas.width-w)/2,(canvas.height-h)/2,w,h);ctx.restore();
   };
-  const transition=$('clipTransition').value;
+  const chosenTransitions=transitionChecks().filter(input=>input.checked).map(input=>input.value);\n  if(!chosenTransitions.length)throw new Error('Выбери хотя бы один переход.');
   const paint=elapsed=>{
    const index=Math.min(loaded.length-1,Math.floor(elapsed/duration)),within=elapsed-index*duration;
-   const p=index>0&&within<fade?Math.max(0,Math.min(1,within/fade)):1,e=p*p*(3-2*p),w=canvas.width,h=canvas.height;
+   const p=index>0&&within<fade?Math.max(0,Math.min(1,within/fade)):1,e=p*p*(3-2*p),w=canvas.width,h=canvas.height;\n   const transition=index>0?chosenTransitions[(index-1)%chosenTransitions.length]:chosenTransitions[0];
    ctx.fillStyle='#111';ctx.fillRect(0,0,w,h);
    if(index===0||p>=1)draw(index);
    else{
