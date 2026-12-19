@@ -43,6 +43,22 @@
 .history-gallery img{width:100%;height:180px;object-fit:cover;border-radius:13px}
 .history-back{display:block;margin:16px auto 0;border:1px solid #e8c9dd;border-radius:30px;padding:11px 20px;background:#fff;color:#78466f;font-weight:bold}
 #historyNarrator{display:block;margin:18px auto 4px;border:0;border-radius:30px;padding:13px 22px;background:linear-gradient(110deg,#e978ad,#9b65bb);color:#fff;font-size:16px;font-weight:bold;box-shadow:0 5px 16px #a65caa33}#historyNarrator:active{transform:scale(.98)}
+/* Слайд-шоу и общие эффекты */
+.history-slideshow{position:relative;max-width:760px;margin:0 auto 18px;padding:10px;border-radius:18px;background:linear-gradient(135deg,#fff0f7,#f1e7ff);box-shadow:0 8px 24px #a65caa22}
+.history-slide-frame{height:clamp(210px,52vw,440px);display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:13px;background:#eaddea}
+.history-slide-frame img{width:100%;height:100%;object-fit:contain;transition:opacity .35s ease,transform .5s ease}
+.history-slide-frame img.slide-changing{opacity:.15;transform:scale(.97)}
+.history-slide-controls{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding-top:10px}
+.history-slide-controls button,.site-effect-button{border:1px solid #e8c9dd;border-radius:24px;padding:10px 15px;background:#fff;color:#78466f;font-weight:bold}
+.history-slide-count{min-width:76px;text-align:center;color:#78466f;font-size:13px}
+.history-effect-controls{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:12px 0}
+.site-effect-button{position:fixed;right:14px;bottom:14px;z-index:8;background:linear-gradient(110deg,#ffdfed,#eee0ff);box-shadow:0 5px 18px #8d4c8b33}
+.site-particle{position:fixed;z-index:30;pointer-events:none;bottom:-45px;animation:siteFloat var(--duration,5s) ease-out forwards}
+@keyframes siteFloat{to{transform:translateY(-115vh) rotate(420deg);opacity:0}}
+@keyframes slideFade{from{opacity:.25;transform:scale(.985)}to{opacity:1;transform:scale(1)}}
+.history-gallery img{cursor:pointer;transition:transform .25s ease,box-shadow .25s ease}
+.history-gallery img:hover{transform:translateY(-3px);box-shadow:0 8px 18px #9a5e8744}
+
 </style></head>
 <body><main class="app" id="app">
 <header class="hero-home" id="homeHero">
@@ -79,7 +95,7 @@
  <div class="field"><label for="historyText">Расскажите вашу историю</label><textarea id="historyText" rows="9" placeholder="Напишите здесь вашу историю — как вы познакомились, важные моменты, смешные случаи, мечты..."></textarea></div>
  <button class="primary" type="button" id="showHistory">❤️ Показать нашу историю</button>
 </section>
-<section class="history-result hidden" id="historyResult"><button class="section-back" type="button" id="editHistory">← Изменить историю</button><h2>Наша история ❤️</h2><div class="history-gallery" id="historyGallery"></div><div class="history-story" id="historyStory"></div><button class="history-back" type="button" id="historyNarrator">🎙️ Рассказать нашу историю</button></section>
+<section class="history-result hidden" id="historyResult"><button class="section-back" type="button" id="editHistory">← Изменить историю</button><h2>Наша история ❤️</h2><div class="history-slideshow" id="historySlideshow" hidden><div class="history-slide-frame"><img id="historySlideImage" alt="Слайд-шоу нашей истории"></div><div class="history-slide-controls"><button type="button" id="historyPrev">← Назад</button><span class="history-slide-count" id="historySlideCount">0 / 0</span><button type="button" id="historyNext">Вперёд →</button><button type="button" id="historyPlay">▶ Слайд-шоу</button></div></div><div class="history-effect-controls"><button type="button" id="historyHearts">💗 Дождь из сердечек</button><button type="button" id="historyStars">✨ Звёздный дождь</button><button type="button" id="historyConfetti">🎉 Конфетти</button></div><div class="history-gallery" id="historyGallery"></div><div class="history-story" id="historyStory"></div><button class="history-back" type="button" id="historyNarrator">🎙️ Рассказать нашу историю</button></section>
 <p class="muted" style="text-align:center;margin-top:18px">💕 Дарите друг другу радость каждый день 💕</p></main>
 <section id="surprise" class="surprise hidden"><button class="close" id="close">✕ Закрыть</button><div class="surprise-content"><div class="heart" id="emoji">❤️</div><div style="letter-spacing:3px;font-size:12px">ОТ ВСЕГО СЕРДЦА</div><h1 id="heading">Анна, ты прекрасна!</h1><p id="subheading">🌹 Ты самая замечательная 🌹<br>💖 Никогда не забывай об этом 💖</p><img id="photoPreview" class="photo hidden" alt="Праздничная фотография"><button class="surprise-btn" id="reveal">Нажми сюда ❤️</button><div id="message" class="message hidden"></div><div class="tools"><button id="music">🎵 Включить музыку</button><button id="narrator">🎙️ Включить рассказчика</button><button id="share">💌 Поделиться</button><button id="restart">↻ Создать ещё</button></div></div><audio id="musicPlayer" loop preload="none"></audio></section>
 <script>
@@ -122,7 +138,33 @@ function stopMusic(){$('musicPlayer').pause();playing=false;$('music').textConte
 $('music').onclick=async()=>{if(!musicURL){if(ambientContext){stopAmbientMusic();$('music').textContent='🎵 Включить мелодию'}else{startAmbientMusic();$('music').textContent='🔇 Выключить мелодию'}return}if(playing){stopMusic();return}try{stopAmbientMusic();await $('musicPlayer').play();playing=true;$('music').textContent='🔇 Выключить музыку'}catch(e){$('music').textContent='Не удалось включить музыку'}};$('narrator').onclick=()=>{if(narrating)stopNarrator();else speakGreeting()};
 $('share').onclick=async()=>{if(navigator.share){try{await navigator.share({title:'Поздравление ❤️',text:fullText})}catch(e){}}else{try{await navigator.clipboard.writeText(fullText);$('share').textContent='✓ Текст скопирован'}catch(e){alert(fullText)}}};
 // Раздел «Наша история»: до 50 фотографий и текст, написанный пользователем.
-let historyFiles=[],historyNarrating=false;
+let historyFiles=[],historyNarrating=false,historySlideIndex=0,historySlideTimer=null,historySlideUrls=[];
+function stopHistorySlideshow(){
+ if(historySlideTimer){clearInterval(historySlideTimer);historySlideTimer=null}
+ const b=$('historyPlay');if(b)b.textContent='▶ Слайд-шоу';
+}
+function showHistorySlide(index){
+ if(!historySlideUrls.length)return;
+ historySlideIndex=(index+historySlideUrls.length)%historySlideUrls.length;
+ const img=$('historySlideImage');img.classList.add('slide-changing');
+ setTimeout(()=>{img.src=historySlideUrls[historySlideIndex];img.classList.remove('slide-changing');img.style.animation='slideFade .45s ease'},80);
+ $('historySlideCount').textContent=(historySlideIndex+1)+' / '+historySlideUrls.length;
+}
+function startHistorySlideshow(){
+ if(historySlideUrls.length<2){alert('Для слайд-шоу добавьте хотя бы две фотографии.');return}
+ if(historySlideTimer){stopHistorySlideshow();return}
+ $('historyPlay').textContent='⏸ Пауза';
+ historySlideTimer=setInterval(()=>showHistorySlide(historySlideIndex+1),3000);
+}
+function launchSiteEffect(kind){
+ const symbols={hearts:['💗','💕','❤️','💖'],stars:['✨','⭐','🌟','💫'],confetti:['🎉','🎊','🎈','🥳']}[kind]||['✨'];
+ for(let i=0;i<34;i++)setTimeout(()=>{
+  const el=document.createElement('span');el.className='site-particle';el.textContent=symbols[Math.floor(Math.random()*symbols.length)];
+  el.style.left=Math.random()*100+'vw';el.style.fontSize=(18+Math.random()*24)+'px';el.style.setProperty('--duration',(3.5+Math.random()*3)+'s');
+  document.body.append(el);setTimeout(()=>el.remove(),7500);
+ },i*65);
+}
+
 function stopHistoryNarrator(){
  if('speechSynthesis' in window)window.speechSynthesis.cancel();
  historyNarrating=false;
@@ -159,12 +201,23 @@ if(historyPhotoInput){
   const story=$('historyText').value.trim();
   if(!story&&!historyFiles.length){alert('Добавьте фотографии или напишите вашу историю.');return}
   const gallery=$('historyGallery');gallery.textContent='';
-  historyFiles.forEach(file=>{const img=document.createElement('img');img.alt='Фотография нашей истории';img.src=URL.createObjectURL(file);gallery.append(img)});
+  stopHistorySlideshow();historySlideUrls.forEach(url=>URL.revokeObjectURL(url));historySlideUrls=historyFiles.map(file=>URL.createObjectURL(file));historySlideIndex=0;
+  $('historySlideshow').hidden=!historySlideUrls.length;
+  if(historySlideUrls.length)showHistorySlide(0);
+  historyFiles.forEach((file,i)=>{const img=document.createElement('img');img.alt='Фотография нашей истории';img.src=historySlideUrls[i];img.onclick=()=>{$('historySlideshow').hidden=false;showHistorySlide(i);$('historySlideshow').scrollIntoView({behavior:'smooth',block:'center'})};gallery.append(img)});
   $('historyStory').textContent=story;
   $('historyPanel').classList.add('hidden');$('historyResult').classList.remove('hidden');window.scrollTo(0,0)
  };
  $('editHistory').onclick=()=>{stopHistoryNarrator();$('historyResult').classList.add('hidden');$('historyPanel').classList.remove('hidden');window.scrollTo(0,0)};
  $('historyNarrator').onclick=speakHistory;
+ $('historyPrev').onclick=()=>showHistorySlide(historySlideIndex-1);
+ $('historyNext').onclick=()=>showHistorySlide(historySlideIndex+1);
+ $('historyPlay').onclick=startHistorySlideshow;
+ $('historyHearts').onclick=()=>launchSiteEffect('hearts');
+ $('historyStars').onclick=()=>launchSiteEffect('stars');
+ $('historyConfetti').onclick=()=>launchSiteEffect('confetti');
+
 }
+const globalFx=document.createElement('button');globalFx.type='button';globalFx.className='site-effect-button';globalFx.textContent='✨ Эффекты';globalFx.setAttribute('aria-label','Запустить декоративные эффекты на странице');globalFx.onclick=()=>launchSiteEffect(['hearts','stars','confetti'][Math.floor(Math.random()*3)]);document.body.append(globalFx);
 render();
 </script></body></html>
