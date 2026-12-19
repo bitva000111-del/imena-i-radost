@@ -38,6 +38,14 @@
 .background-tools input[type=file]{display:none}
 .background-tools .background-upload{display:inline-flex;align-items:center;justify-content:center;padding:10px 12px;border:1px solid #ffffff88;border-radius:12px;background:#ffffffed;color:#382344;font-size:14px;cursor:pointer}
 .background-hint{flex-basis:100%;margin:0;color:#ffffffc9;font-size:12px}
+.background-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;flex-basis:100%;width:100%;margin-top:8px}
+.background-card{position:relative;display:block;min-width:0;padding:0;overflow:hidden;border:2px solid #ffffff88;border-radius:13px;background:#251735;color:white;cursor:pointer;text-align:left}
+.background-card img{display:block;width:100%;height:88px;object-fit:cover}
+.background-card span{display:block;padding:7px 8px;font-size:12px;font-weight:700;background:#160d2bcc}
+.background-card.active{border-color:#ffe28a;box-shadow:0 0 0 2px #ffe28a66}
+.background-card:focus-visible{outline:3px solid white;outline-offset:2px}
+@media(max-width:520px){.background-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.background-card img{height:82px}}
+
 .hero-photo{background-size:cover;background-repeat:no-repeat;background-position:center}
 .hero-photo.background-moving{animation:backgroundDrift 18s ease-in-out infinite alternate}
 @keyframes backgroundDrift{0%{background-position:0% 0%;transform:scale(1.02)}25%{background-position:100% 20%;transform:scale(1.07)}50%{background-position:70% 100%;transform:scale(1.04)}75%{background-position:0% 70%;transform:scale(1.08)}100%{background-position:100% 0%;transform:scale(1.02)}}
@@ -65,6 +73,7 @@
     <option value="family">🏡 Семейные</option><option value="friends">🤝 Для друзей</option><option value="metal">🤘 Металл</option><option value="funny">😂 Смешные</option>
    </select>
    <select id="backgroundChoice" aria-label="Выбрать оформление"></select>
+   <div class="background-gallery" id="backgroundGallery" aria-label="Картинки для выбора фона"></div>
    <button type="button" id="backgroundMotion" aria-pressed="false">↗ Автодвижение: выкл.</button>
    <label class="background-upload" for="backgroundUpload">📱 Добавить с телефона</label>
    <input id="backgroundUpload" type="file" accept="image/*">
@@ -115,7 +124,7 @@ const backgroundThemes={
  friends:[
   {name:'Яркая дружба',hero:'linear-gradient(135deg,#087e8b,#36c2a5 50%,#f9c74f)',photo:'linear-gradient(90deg,#0002,#0005),url("https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1500&q=85")'},
   {name:'Летняя тусовка',hero:'linear-gradient(135deg,#ff7b54,#ffb26b 50%,#f7e36d)',photo:'linear-gradient(90deg,#0002,#0005),url("https://images.unsplash.com/photo-1527529482837-4698179dc6ce?auto=format&fit=crop&w=1500&q=85")'},
-  {name:'Неоновые друзья',hero:'linear-gradient(135deg,#24205b,#7138a8 50%,#08bdbd)',photo:'linear-gradient(90deg,#0004,#0007),url("https://images.unsplash.com/photo-1470229722913-7c0e2dbbbafd3?auto=format&fit=crop&w=1500&q=85")'.replace('b afd3','bafd3')}
+  {name:'Неоновые друзья',hero:'linear-gradient(135deg,#24205b,#7138a8 50%,#08bdbd)',photo:'linear-gradient(90deg,#0004,#0007),url("https://images.unsplash.com/photo-1470229722913-7c0e2dbbbafd3?auto=format&fit=crop&w=1500&q=85")'}
  ],
  metal:[
   {name:'Чёрная сталь',hero:'linear-gradient(135deg,#101318,#59616b 48%,#171a20)',photo:'linear-gradient(90deg,#0003,#0006),url("https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1500&q=85")'},
@@ -128,13 +137,13 @@ const backgroundThemes={
   {name:'Мемное настроение',hero:'linear-gradient(135deg,#34495e,#f1c40f 50%,#e67e22)',photo:'linear-gradient(90deg,#0002,#0004),url("https://images.unsplash.com/photo-1504198453319-5ce911bafcde?auto=format&fit=crop&w=1500&q=85")'}
  ]
 };
-function applyHomeBackground(theme){const hero=$('homeHero'),photo=hero.querySelector('.hero-photo');hero.style.background=theme.hero;photo.style.backgroundImage=theme.photo;photo.style.backgroundSize='cover';$('backgroundStatus').textContent='Выбран фон: '+theme.name}
-function fillBackgroundChoices(){const category=$('backgroundCategory').value,select=$('backgroundChoice');select.innerHTML='';const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='Выбери картинку фона';placeholder.selected=true;select.append(placeholder);backgroundThemes[category].forEach((theme,index)=>{const option=document.createElement('option');option.value=String(index);option.textContent=theme.name;select.append(option)})}
-$('backgroundCategory').onchange=fillBackgroundChoices;
-$('backgroundChoice').onchange=()=>{const themes=backgroundThemes[$('backgroundCategory').value];applyHomeBackground(themes[Number($('backgroundChoice').value)]||themes[0])};
+function applyHomeBackground(theme){const hero=$('homeHero'),photo=hero.querySelector('.hero-photo');hero.style.background=theme.hero;photo.style.backgroundImage=theme.photo;photo.style.backgroundSize='cover';$('backgroundStatus').textContent='Выбран фон: '+theme.name;document.querySelectorAll('.background-card').forEach(card=>card.classList.toggle('active',card.dataset.themeName===theme.name))}
+function fillBackgroundChoices(applyFirst=false){const category=$('backgroundCategory').value,select=$('backgroundChoice'),gallery=$('backgroundGallery');select.innerHTML='';gallery.innerHTML='';backgroundThemes[category].forEach((theme,index)=>{const option=document.createElement('option');option.value=String(index);option.textContent=theme.name;select.append(option);const card=document.createElement('button');card.type='button';card.className='background-card';card.dataset.themeName=theme.name;card.setAttribute('aria-label','Установить фон: '+theme.name);const image=document.createElement('img');const match=theme.photo.match(/url\(["']?([^"')]+)["']?\)/);image.src=match?match[1]:'';image.alt=theme.name;image.loading='lazy';image.onerror=()=>{image.removeAttribute('src');image.style.background=theme.hero};const caption=document.createElement('span');caption.textContent=theme.name;card.append(image,caption);card.onclick=()=>{select.value=String(index);applyHomeBackground(theme)};gallery.append(card)});if(applyFirst){select.value='0';applyHomeBackground(backgroundThemes[category][0])}else{select.value=''}}
+$('backgroundCategory').onchange=()=>fillBackgroundChoices(true);
+$('backgroundChoice').onchange=()=>{const themes=backgroundThemes[$('backgroundCategory').value],index=Number($('backgroundChoice').value);if(themes[index])applyHomeBackground(themes[index])};
 $('backgroundMotion').onclick=()=>{const photo=$('homeHero').querySelector('.hero-photo'),enabled=!photo.classList.contains('background-moving');photo.classList.toggle('background-moving',enabled);$('backgroundMotion').textContent=enabled?'↗ Автодвижение: вкл.':'↗ Автодвижение: выкл.';$('backgroundMotion').setAttribute('aria-pressed',String(enabled))};
 $('backgroundUpload').onchange=e=>{const file=e.target.files&&e.target.files[0];if(!file)return;if(!file.type.startsWith('image/')){$('backgroundStatus').textContent='Выбери файл изображения.';return}const reader=new FileReader();reader.onload=()=>{const photo=$('homeHero').querySelector('.hero-photo');photo.style.backgroundImage='linear-gradient(90deg,transparent 55%,#32134455),url("'+String(reader.result).replace(/"/g,'%22')+'")';photo.style.backgroundSize='cover';$('backgroundStatus').textContent='Твоя фотография установлена как фон главной страницы.'};reader.onerror=()=>$('backgroundStatus').textContent='Не удалось открыть фотографию. Попробуй другой файл.';reader.readAsDataURL(file);e.target.value=''};
-fillBackgroundChoices();
+fillBackgroundChoices(false);
 
 render();try{const raw=location.hash.startsWith('#greeting=')?decodeURIComponent(location.hash.slice(10)):'';if(raw)openSharedGreeting(JSON.parse(raw))}catch(err){console.warn('Не удалось открыть ссылку на поздравление',err)}
 </script></body></html>
