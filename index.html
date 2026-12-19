@@ -43,6 +43,23 @@
 .history-gallery .history-slide-frame{width:100%}.history-gallery img{width:100%;height:100%;object-fit:contain;border-radius:13px}
 .history-back{display:block;margin:16px auto 0;border:1px solid #e8c9dd;border-radius:30px;padding:11px 20px;background:#fff;color:#78466f;font-weight:bold}
 #historyNarrator{display:block;margin:18px auto 4px;border:0;border-radius:30px;padding:13px 22px;background:linear-gradient(110deg,#e978ad,#9b65bb);color:#fff;font-size:16px;font-weight:bold;box-shadow:0 5px 16px #a65caa33}#historyNarrator:active{transform:scale(.98)}
+/* Лента коротких вертикальных клипов */
+.clips-panel{margin:18px auto;max-width:620px;background:rgba(255,255,255,.82);border:1px solid #fff;border-radius:22px;padding:14px;box-shadow:0 8px 25px #9a5e8715}
+.clips-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:4px 4px 14px}.clips-top h2{margin:0}.clips-top p{margin:4px 0 0;font-size:13px;color:#987c96}
+.clips-upload{display:inline-flex;align-items:center;justify-content:center;padding:11px 15px;border-radius:22px;background:linear-gradient(110deg,#e978ad,#9b65bb);color:#fff;font-weight:bold;cursor:pointer}
+.clips-feed{height:min(76vh,760px);min-height:420px;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;border-radius:18px;background:#17131a;scrollbar-width:thin}
+.clip-card{position:relative;height:100%;min-height:420px;height:min(76vh,760px);scroll-snap-align:start;scroll-snap-stop:always;background:#17131a;overflow:hidden;color:white}
+.clip-card video{width:100%;height:100%;object-fit:contain;background:#09080b}
+.clip-gradient{position:absolute;inset:35% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.7));pointer-events:none}
+.clip-caption{position:absolute;left:16px;right:82px;bottom:18px;color:white;text-shadow:0 1px 5px #000;font:15px/1.4 Arial,sans-serif;overflow-wrap:anywhere}
+.clip-caption strong{display:block;margin-bottom:5px}
+.clip-actions{position:absolute;right:12px;bottom:24px;display:flex;flex-direction:column;gap:15px;align-items:center}
+.clip-actions button,.clip-sound{border:0;background:#211b25b8;color:#fff;border-radius:24px;padding:10px;font: bold 14px Arial,sans-serif;min-width:48px}
+.clip-actions button span{display:block;font-size:11px;margin-top:3px}
+.clip-sound{position:absolute;top:14px;right:14px}
+.clips-empty{height:100%;min-height:420px;display:grid;place-content:center;text-align:center;color:#fff;padding:30px;font:18px/1.6 Arial,sans-serif}
+.clip-comment{position:absolute;left:12px;right:12px;bottom:90px;background:#211b25e8;padding:10px;border-radius:12px;color:#fff;font:13px Arial,sans-serif;max-height:100px;overflow:auto}
+@media(max-width:600px){.clips-panel{padding:9px}.clips-feed{height:calc(100dvh - 190px);min-height:390px}.clip-card{height:calc(100dvh - 190px);min-height:390px}.clips-top{align-items:flex-start}}
 /* Слайд-шоу и общие эффекты */
 .history-slideshow{position:relative;max-width:760px;margin:0 auto 18px;padding:10px;border-radius:18px;background:linear-gradient(135deg,#fff0f7,#f1e7ff);box-shadow:0 8px 24px #a65caa22}
 .history-slide-frame{height:clamp(210px,52vw,440px);display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:13px;background:#eaddea}
@@ -73,6 +90,7 @@
    <button class="home-action male" data-home-tab="male"><span class="action-icon">👨🏻</span><span>Мужские имена</span><span class="arrow">›</span></button>
    <button class="home-action joy" data-home-tab="joy"><span class="action-icon">🎁</span><span>Порадовать</span><span class="arrow">›</span></button>
    <button class="home-action history-action" id="openHistory"><span class="action-icon">📖</span><span>Наша история</span><span class="arrow">›</span></button>
+   <button class="home-action clips-action" id="openClips"><span class="action-icon">🎬</span><span>Клипы</span><span class="arrow">›</span></button>
   </div>
   <div class="hero-note">♡ Пусть в жизни будет больше радости! ♡</div>
  </div>
@@ -96,6 +114,10 @@
  <button class="primary" type="button" id="showHistory">❤️ Показать нашу историю</button>
 </section>
 <section class="history-result hidden" id="historyResult"><button class="section-back" type="button" id="editHistory">← Изменить историю</button><h2>Наша история ❤️</h2><div class="history-gallery history-slideshow" id="historyGallery" hidden><div class="history-slide-frame"><img id="historySlideImage" alt="Фотография нашей истории"></div><div class="history-slide-controls"><button type="button" id="historyPrev">← Назад</button><span class="history-slide-count" id="historySlideCount">0 / 0</span><button type="button" id="historyNext">Вперёд →</button><button type="button" id="historyPlay">▶ Автопоказ</button></div></div><div class="history-effect-controls"><button type="button" id="historyHearts">💗 Дождь из сердечек</button><button type="button" id="historyStars">✨ Звёздный дождь</button><button type="button" id="historyConfetti">🎉 Конфетти</button></div><div class="history-story" id="historyStory"></div><button class="history-back" type="button" id="historyNarrator">🎙️ Рассказать нашу историю</button></section>
+<section class="clips-panel hidden" id="clipsPanel">
+ <div class="clips-top"><button class="section-back" type="button" id="clipsBack">← Главная</button><div><h2>🎬 Клипы</h2><p>Короткие видео — листай вверх, как в TikTok</p></div><label class="clips-upload">＋ Добавить клипы<input id="clipsInput" type="file" accept="video/*" multiple hidden></label></div>
+ <div class="clips-feed" id="clipsFeed"><div class="clips-empty">🎥<br>Загрузи свои видео, чтобы создать ленту клипов.</div></div>
+</section>
 <p class="muted" style="text-align:center;margin-top:18px">💕 Дарите друг другу радость каждый день 💕</p></main>
 <section id="surprise" class="surprise hidden"><button class="close" id="close">✕ Закрыть</button><div class="surprise-content"><div class="heart" id="emoji">❤️</div><div style="letter-spacing:3px;font-size:12px">ОТ ВСЕГО СЕРДЦА</div><h1 id="heading">Анна, ты прекрасна!</h1><p id="subheading">🌹 Ты самая замечательная 🌹<br>💖 Никогда не забывай об этом 💖</p><img id="photoPreview" class="photo hidden" alt="Праздничная фотография"><button class="surprise-btn" id="reveal">Нажми сюда ❤️</button><div id="message" class="message hidden"></div><div class="tools"><button id="music">🎵 Включить музыку</button><button id="narrator">🎙️ Включить рассказчика</button><button id="share">💌 Поделиться</button><button id="restart">↻ Создать ещё</button></div></div><audio id="musicPlayer" loop preload="none"></audio></section>
 <script>
@@ -218,6 +240,32 @@ if(historyPhotoInput){
  $('historyConfetti').onclick=()=>launchSiteEffect('confetti');
 
 }
+// Локальная лента коротких клипов
+let clipUrls=[];
+function closeClips(){document.querySelectorAll('#clipsFeed video').forEach(v=>v.pause());$('clipsPanel').classList.add('hidden');$('homeHero').classList.remove('hidden');$('namesPanel').classList.add('hidden');$('joyPanel').classList.add('hidden');$('historyPanel').classList.add('hidden');$('historyResult').classList.add('hidden');document.querySelector('.tabs').classList.remove('hidden');window.scrollTo(0,0)}
+function openClips(){ $('homeHero').classList.add('hidden');$('namesPanel').classList.add('hidden');$('joyPanel').classList.add('hidden');$('historyPanel').classList.add('hidden');$('historyResult').classList.add('hidden');document.querySelector('.tabs').classList.add('hidden');$('clipsPanel').classList.remove('hidden');window.scrollTo(0,0)}
+$('openClips').onclick=openClips;$('clipsBack').onclick=closeClips;
+$('clipsInput').addEventListener('change',e=>{
+ const files=Array.from(e.target.files||[]).filter(f=>f.type.startsWith('video/'));
+ if(!files.length)return;
+ const feed=$('clipsFeed');if(feed.querySelector('.clips-empty'))feed.textContent='';
+ files.forEach(file=>{
+  const url=URL.createObjectURL(file);clipUrls.push(url);
+  const card=document.createElement('article');card.className='clip-card';
+  const video=document.createElement('video');video.src=url;video.controls=false;video.playsInline=true;video.loop=true;video.muted=true;video.preload='metadata';
+  const gradient=document.createElement('div');gradient.className='clip-gradient';
+  const caption=document.createElement('div');caption.className='clip-caption';caption.innerHTML='<strong>Мой клип</strong>';
+  const actions=document.createElement('div');actions.className='clip-actions';
+  const like=document.createElement('button');like.type='button';like.innerHTML='♡<span>Нравится</span>';let liked=false;like.onclick=()=>{liked=!liked;like.innerHTML=(liked?'❤️':'♡')+'<span>'+(liked?'Нравится · 1':'Нравится')+'</span>'};
+  const comment=document.createElement('button');comment.type='button';comment.innerHTML='💬<span>Комментировать</span>';comment.onclick=()=>{const value=prompt('Напиши комментарий к клипу:');if(value&&value.trim()){let box=card.querySelector('.clip-comment');if(!box){box=document.createElement('div');box.className='clip-comment';card.append(box)}const line=document.createElement('div');line.textContent='💬 '+value.trim();box.append(line)}};
+  const pause=document.createElement('button');pause.type='button';pause.innerHTML='Ⅱ<span>Пауза</span>';pause.onclick=()=>{if(video.paused){video.play();pause.innerHTML='Ⅱ<span>Пауза</span>'}else{video.pause();pause.innerHTML='▶<span>Смотреть</span>'}};
+  actions.append(like,comment,pause);
+  const sound=document.createElement('button');sound.type='button';sound.className='clip-sound';sound.textContent='🔇 Звук';sound.onclick=()=>{video.muted=!video.muted;sound.textContent=video.muted?'🔇 Звук':'🔊 Звук'};
+  card.append(video,gradient,caption,actions,sound);feed.append(card);
+ });
+ e.target.value='';
+ if('IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{const v=entry.target.querySelector('video');if(!v)return;if(entry.isIntersecting){document.querySelectorAll('#clipsFeed video').forEach(other=>{if(other!==v)other.pause()});v.play().catch(()=>{})}else v.pause()}),{root:$('clipsFeed'),threshold:.65});feed.querySelectorAll('.clip-card').forEach(card=>observer.observe(card))}
+});
 const globalFx=document.createElement('button');globalFx.type='button';globalFx.className='site-effect-button';globalFx.textContent='✨ Эффекты';globalFx.setAttribute('aria-label','Запустить декоративные эффекты на странице');globalFx.onclick=()=>launchSiteEffect(['hearts','stars','confetti'][Math.floor(Math.random()*3)]);document.body.append(globalFx);
 render();
 </script></body></html>
