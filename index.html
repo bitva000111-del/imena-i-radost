@@ -42,6 +42,7 @@
 .history-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
 .history-gallery img{width:100%;height:180px;object-fit:cover;border-radius:13px}
 .history-back{display:block;margin:16px auto 0;border:1px solid #e8c9dd;border-radius:30px;padding:11px 20px;background:#fff;color:#78466f;font-weight:bold}
+#historyNarrator{display:block;margin:18px auto 4px;border:0;border-radius:30px;padding:13px 22px;background:linear-gradient(110deg,#e978ad,#9b65bb);color:#fff;font-size:16px;font-weight:bold;box-shadow:0 5px 16px #a65caa33}#historyNarrator:active{transform:scale(.98)}
 </style></head>
 <body><main class="app" id="app">
 <header class="hero-home" id="homeHero">
@@ -78,7 +79,7 @@
  <div class="field"><label for="historyText">Расскажите вашу историю</label><textarea id="historyText" rows="9" placeholder="Напишите здесь вашу историю — как вы познакомились, важные моменты, смешные случаи, мечты..."></textarea></div>
  <button class="primary" type="button" id="showHistory">❤️ Показать нашу историю</button>
 </section>
-<section class="history-result hidden" id="historyResult"><button class="section-back" type="button" id="editHistory">← Изменить историю</button><h2>Наша история ❤️</h2><div class="history-gallery" id="historyGallery"></div><div class="history-story" id="historyStory"></div></section>
+<section class="history-result hidden" id="historyResult"><button class="section-back" type="button" id="editHistory">← Изменить историю</button><h2>Наша история ❤️</h2><div class="history-gallery" id="historyGallery"></div><div class="history-story" id="historyStory"></div><button class="history-back" type="button" id="historyNarrator">🎙️ Рассказать нашу историю</button></section>
 <p class="muted" style="text-align:center;margin-top:18px">💕 Дарите друг другу радость каждый день 💕</p></main>
 <section id="surprise" class="surprise hidden"><button class="close" id="close">✕ Закрыть</button><div class="surprise-content"><div class="heart" id="emoji">❤️</div><div style="letter-spacing:3px;font-size:12px">ОТ ВСЕГО СЕРДЦА</div><h1 id="heading">Анна, ты прекрасна!</h1><p id="subheading">🌹 Ты самая замечательная 🌹<br>💖 Никогда не забывай об этом 💖</p><img id="photoPreview" class="photo hidden" alt="Праздничная фотография"><button class="surprise-btn" id="reveal">Нажми сюда ❤️</button><div id="message" class="message hidden"></div><div class="tools"><button id="music">🎵 Включить музыку</button><button id="narrator">🎙️ Включить рассказчика</button><button id="share">💌 Поделиться</button><button id="restart">↻ Создать ещё</button></div></div><audio id="musicPlayer" loop preload="none"></audio></section>
 <script>
@@ -121,7 +122,27 @@ function stopMusic(){$('musicPlayer').pause();playing=false;$('music').textConte
 $('music').onclick=async()=>{if(!musicURL){if(ambientContext){stopAmbientMusic();$('music').textContent='🎵 Включить мелодию'}else{startAmbientMusic();$('music').textContent='🔇 Выключить мелодию'}return}if(playing){stopMusic();return}try{stopAmbientMusic();await $('musicPlayer').play();playing=true;$('music').textContent='🔇 Выключить музыку'}catch(e){$('music').textContent='Не удалось включить музыку'}};$('narrator').onclick=()=>{if(narrating)stopNarrator();else speakGreeting()};
 $('share').onclick=async()=>{if(navigator.share){try{await navigator.share({title:'Поздравление ❤️',text:fullText})}catch(e){}}else{try{await navigator.clipboard.writeText(fullText);$('share').textContent='✓ Текст скопирован'}catch(e){alert(fullText)}}};
 // Раздел «Наша история»: до 50 фотографий и текст, написанный пользователем.
-let historyFiles=[];
+let historyFiles=[],historyNarrating=false;
+function stopHistoryNarrator(){
+ if('speechSynthesis' in window)window.speechSynthesis.cancel();
+ historyNarrating=false;
+ const b=$('historyNarrator');if(b)b.textContent='🎙️ Рассказать нашу историю';
+}
+function speakHistory(){
+ const story=$('historyStory').textContent.trim();
+ if(!story){alert('Сначала напишите текст вашей истории — тогда рассказчик сможет её прочитать.');return}
+ if(!('speechSynthesis' in window)||!window.SpeechSynthesisUtterance){$('historyNarrator').textContent='Озвучка недоступна в этом браузере';return}
+ if(historyNarrating){stopHistoryNarrator();return}
+ stopHistoryNarrator();
+ const utterance=new SpeechSynthesisUtterance('Наша история. '+story);
+ utterance.lang='ru-RU';utterance.rate=.88;utterance.pitch=1.02;utterance.volume=1;
+ const voice=window.speechSynthesis.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith('ru'));
+ if(voice)utterance.voice=voice;
+ utterance.onstart=()=>{historyNarrating=true;$('historyNarrator').textContent='⏹ Остановить рассказчика'};
+ utterance.onend=()=>{historyNarrating=false;$('historyNarrator').textContent='🔁 Прослушать ещё раз'};
+ utterance.onerror=()=>{historyNarrating=false;$('historyNarrator').textContent='🎙️ Повторить рассказ'};
+ window.speechSynthesis.speak(utterance);
+}
 const historyPhotoInput=$('historyPhotos');
 if(historyPhotoInput){
  historyPhotoInput.addEventListener('change',()=>{
@@ -132,8 +153,9 @@ if(historyPhotoInput){
   if((historyPhotoInput.files||[]).length>50) $('historyPhotoCount').textContent='Выбраны первые 50 фотографий из '+historyPhotoInput.files.length;
  });
  $('openHistory').onclick=()=>{$('homeHero').classList.add('hidden');$('namesPanel').classList.add('hidden');$('joyPanel').classList.add('hidden');$('historyResult').classList.add('hidden');$('historyPanel').classList.remove('hidden');window.scrollTo(0,0)};
- $('historyHome').onclick=()=>{$('historyPanel').classList.add('hidden');goHome()};
+ $('historyHome').onclick=()=>{stopHistoryNarrator();$('historyPanel').classList.add('hidden');goHome()};
  $('showHistory').onclick=()=>{
+  stopHistoryNarrator();
   const story=$('historyText').value.trim();
   if(!story&&!historyFiles.length){alert('Добавьте фотографии или напишите вашу историю.');return}
   const gallery=$('historyGallery');gallery.textContent='';
@@ -141,7 +163,8 @@ if(historyPhotoInput){
   $('historyStory').textContent=story;
   $('historyPanel').classList.add('hidden');$('historyResult').classList.remove('hidden');window.scrollTo(0,0)
  };
- $('editHistory').onclick=()=>{$('historyResult').classList.add('hidden');$('historyPanel').classList.remove('hidden');window.scrollTo(0,0)};
+ $('editHistory').onclick=()=>{stopHistoryNarrator();$('historyResult').classList.add('hidden');$('historyPanel').classList.remove('hidden');window.scrollTo(0,0)};
+ $('historyNarrator').onclick=speakHistory;
 }
 render();
 </script></body></html>
