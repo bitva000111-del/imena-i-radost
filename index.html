@@ -127,7 +127,7 @@
   <p>Выбери фотографии — соберём из них вертикальное видео.</p>
   <button type="button" id="chooseClipPhotos" class="clip-photo-trigger">📷 ЗАГРУЗИТЬ ФОТОГРАФИИ</button><input id="clipPhotos" type="file" accept="image/*" multiple hidden>
   <span id="clipPhotoCount">Фото не выбраны</span>
-  <button type="button" id="chooseClipSong" class="clip-photo-trigger">🎵 ВЫБРАТЬ ПЕСНЮ С ТЕЛЕФОНА</button><input id="clipSong" type="file" accept="audio/*" hidden>
+  <label class="clip-photo-trigger" for="clipSong" style="display:flex!important;min-height:58px;align-items:center;justify-content:center;cursor:pointer">🎵 ДОБАВИТЬ МУЗЫКУ С ТЕЛЕФОНА</label><input id="clipSong" type="file" accept="audio/*" style="display:block!important;visibility:visible!important;width:100%;min-height:48px;padding:8px;border:2px dashed #d88bb7;border-radius:12px;background:#fff;color:#633b61;font:14px Arial,sans-serif">
   <span id="clipSongName">Песня не выбрана — клип будет без музыки</span>
   <input id="clipTitle" type="text" maxlength="90" placeholder="Подпись к клипу (необязательно)">
   <label class="clip-duration-label">Длительность каждого фото
@@ -288,7 +288,6 @@ $('clipsInput').addEventListener('change',e=>{
 let selectedClipPhotos=[],selectedClipSong=null;
 $('chooseClipPhotos').addEventListener('click',()=> $('clipPhotos').click());
 $('clipPhotos').addEventListener('change',e=>{selectedClipPhotos=Array.from(e.target.files||[]).filter(f=>f.type.startsWith('image/')).slice(0,30);$('clipPhotoCount').textContent=selectedClipPhotos.length?'Выбрано фото: '+selectedClipPhotos.length+' из 30':'Фото не выбраны'});
-$('chooseClipSong').addEventListener('click',()=> $('clipSong').click());
 $('clipSong').addEventListener('change',e=>{selectedClipSong=Array.from(e.target.files||[]).find(f=>f.type.startsWith('audio/'))||null;$('clipSongName').textContent=selectedClipSong?'🎵 Выбрана песня: '+selectedClipSong.name:'Песня не выбрана — клип будет без музыки'});
 function loadClipImage(file){return new Promise((resolve,reject)=>{const url=URL.createObjectURL(file),img=new Image();img.onload=()=>resolve({img,url});img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Не удалось открыть одну из фотографий'))};img.src=url})}
 $('makePhotoClip').onclick=async()=>{
