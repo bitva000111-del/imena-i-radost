@@ -108,28 +108,28 @@ $('share').onclick=makeShareLink;
 
 const backgroundThemes={
  family:[
-  {name:'Тёплый дом',hero:'linear-gradient(135deg,#815b48,#d8a878 55%,#f3d9ae)',photo:'linear-gradient(135deg,#f6d7a8,#a9b88b 48%,#805c4b)'},
-  {name:'Семейный сад',hero:'linear-gradient(135deg,#285b45,#91b77b 55%,#e6d9a1)',photo:'linear-gradient(145deg,#174d39,#7cab68 52%,#e6d69b)'},
-  {name:'Уютный вечер',hero:'linear-gradient(135deg,#49334f,#a66b65 55%,#e5b88e)',photo:'linear-gradient(135deg,#30243e,#9b625a 55%,#e4b17e)'}
+  {name:'Тёплый дом',hero:'linear-gradient(135deg,#815b48,#d8a878 55%,#f3d9ae)',photo:'linear-gradient(90deg,#0002,#0005),url("https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=1500&q=85")'},
+  {name:'Семейный сад',hero:'linear-gradient(135deg,#285b45,#91b77b 55%,#e6d9a1)',photo:'linear-gradient(90deg,#0002,#0005),url("https://images.unsplash.com/photo-1478131143081-80f7f84ca84d?auto=format&fit=crop&w=1500&q=85")'},
+  {name:'Уютный вечер',hero:'linear-gradient(135deg,#49334f,#a66b65 55%,#e5b88e)',photo:'linear-gradient(90deg,#0002,#0005),url("https://images.unsplash.com/photo-1511988617509-a57c8a288659?auto=format&fit=crop&w=1500&q=85")'}
  ],
  friends:[
-  {name:'Яркая дружба',hero:'linear-gradient(135deg,#087e8b,#36c2a5 50%,#f9c74f)',photo:'linear-gradient(135deg,#087e8b,#36c2a5 50%,#f9c74f)'},
-  {name:'Летняя тусовка',hero:'linear-gradient(135deg,#ff7b54,#ffb26b 50%,#f7e36d)',photo:'linear-gradient(135deg,#e85d45,#ffb26b 50%,#f7e36d)'},
-  {name:'Неоновые друзья',hero:'linear-gradient(135deg,#24205b,#7138a8 50%,#08bdbd)',photo:'linear-gradient(135deg,#17153f,#7138a8 50%,#08bdbd)'}
+  {name:'Яркая дружба',hero:'linear-gradient(135deg,#087e8b,#36c2a5 50%,#f9c74f)',photo:'linear-gradient(90deg,#0002,#0005),url("https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1500&q=85")'},
+  {name:'Летняя тусовка',hero:'linear-gradient(135deg,#ff7b54,#ffb26b 50%,#f7e36d)',photo:'linear-gradient(90deg,#0002,#0005),url("https://images.unsplash.com/photo-1527529482837-4698179dc6ce?auto=format&fit=crop&w=1500&q=85")'},
+  {name:'Неоновые друзья',hero:'linear-gradient(135deg,#24205b,#7138a8 50%,#08bdbd)',photo:'linear-gradient(90deg,#0004,#0007),url("https://images.unsplash.com/photo-1470229722913-7c0e2dbb afd3?auto=format&fit=crop&w=1500&q=85")'.replace('b afd3','bafd3')}
  ],
  metal:[
-  {name:'Чёрная сталь',hero:'linear-gradient(135deg,#101318,#59616b 48%,#171a20)',photo:'repeating-linear-gradient(135deg,#171b21 0 12px,#505761 13px 15px,#242a32 16px 30px)'},
-  {name:'Металл и огонь',hero:'linear-gradient(135deg,#171313,#702d20 50%,#d16a28)',photo:'linear-gradient(145deg,#171313,#4a2521 45%,#d16a28 78%,#f4b24c)'},
-  {name:'Холодный хром',hero:'linear-gradient(135deg,#242a33,#b8c2cc 48%,#414b56)',photo:'repeating-linear-gradient(115deg,#313943 0 10px,#aeb8c2 11px 14px,#59636d 15px 28px)'}
+  {name:'Чёрная сталь',hero:'linear-gradient(135deg,#101318,#59616b 48%,#171a20)',photo:'linear-gradient(90deg,#0003,#0006),url("https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1500&q=85")'},
+  {name:'Металл и огонь',hero:'linear-gradient(135deg,#171313,#702d20 50%,#d16a28)',photo:'linear-gradient(90deg,#0003,#0006),url("https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1500&q=85")'},
+  {name:'Холодный хром',hero:'linear-gradient(135deg,#242a33,#b8c2cc 48%,#414b56)',photo:'linear-gradient(90deg,#0003,#0006),url("https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1500&q=85")'}
  ],
  funny:[
-  {name:'Ха-ха',hero:'linear-gradient(135deg,#ff5f6d,#ffc371 50%,#8bd3dd)',photo:'radial-gradient(circle at 20% 30%,#fff36d 0 8%,transparent 9%),radial-gradient(circle at 75% 65%,#ff7b9c 0 12%,transparent 13%),linear-gradient(135deg,#ff5f6d,#ffc371 55%,#8bd3dd)'},
-  {name:'Безумный праздник',hero:'linear-gradient(135deg,#8e44ad,#ff6b6b 50%,#f9ca24)',photo:'repeating-linear-gradient(45deg,#8e44ad 0 24px,#ff6b6b 24px 48px,#f9ca24 48px 72px,#1dd1a1 72px 96px)'},
-  {name:'Мемное настроение',hero:'linear-gradient(135deg,#34495e,#f1c40f 50%,#e67e22)',photo:'radial-gradient(circle at 30% 35%,#f1c40f 0 16%,transparent 17%),radial-gradient(circle at 70% 70%,#e67e22 0 18%,transparent 19%),linear-gradient(135deg,#34495e,#576574)'}
+  {name:'Ха-ха',hero:'linear-gradient(135deg,#ff5f6d,#ffc371 50%,#8bd3dd)',photo:'linear-gradient(90deg,#0002,#0004),url("https://images.unsplash.com/photo-1531058020387-3be344556be6?auto=format&fit=crop&w=1500&q=85")'},
+  {name:'Безумный праздник',hero:'linear-gradient(135deg,#8e44ad,#ff6b6b 50%,#f9ca24)',photo:'linear-gradient(90deg,#0002,#0004),url("https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1500&q=85")'},
+  {name:'Мемное настроение',hero:'linear-gradient(135deg,#34495e,#f1c40f 50%,#e67e22)',photo:'linear-gradient(90deg,#0002,#0004),url("https://images.unsplash.com/photo-1504198453319-5ce911bafcde?auto=format&fit=crop&w=1500&q=85")'}
  ]
 };
 function applyHomeBackground(theme){const hero=$('homeHero'),photo=hero.querySelector('.hero-photo');hero.style.background=theme.hero;photo.style.backgroundImage=theme.photo;photo.style.backgroundSize='cover';$('backgroundStatus').textContent='Выбран фон: '+theme.name}
-function fillBackgroundChoices(){const category=$('backgroundCategory').value,select=$('backgroundChoice');select.innerHTML='';backgroundThemes[category].forEach((theme,index)=>{const option=document.createElement('option');option.value=String(index);option.textContent=theme.name;select.append(option)});applyHomeBackground(backgroundThemes[category][0])}
+function fillBackgroundChoices(){const category=$('backgroundCategory').value,select=$('backgroundChoice');select.innerHTML='';const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='Выбери картинку фона';placeholder.selected=true;select.append(placeholder);backgroundThemes[category].forEach((theme,index)=>{const option=document.createElement('option');option.value=String(index);option.textContent=theme.name;select.append(option)})}
 $('backgroundCategory').onchange=fillBackgroundChoices;
 $('backgroundChoice').onchange=()=>{const themes=backgroundThemes[$('backgroundCategory').value];applyHomeBackground(themes[Number($('backgroundChoice').value)]||themes[0])};
 $('backgroundMotion').onclick=()=>{const photo=$('homeHero').querySelector('.hero-photo'),enabled=!photo.classList.contains('background-moving');photo.classList.toggle('background-moving',enabled);$('backgroundMotion').textContent=enabled?'↗ Автодвижение: вкл.':'↗ Автодвижение: выкл.';$('backgroundMotion').setAttribute('aria-pressed',String(enabled))};
