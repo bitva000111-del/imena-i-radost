@@ -51,35 +51,82 @@
 @keyframes backgroundDrift{0%{background-position:0% 0%;transform:scale(1.02)}25%{background-position:100% 20%;transform:scale(1.07)}50%{background-position:70% 100%;transform:scale(1.04)}75%{background-position:0% 70%;transform:scale(1.08)}100%{background-position:100% 0%;transform:scale(1.02)}}
 @media(prefers-reduced-motion:reduce){.hero-photo.background-moving{animation:none}}
 
+
+/* Обновлённая главная — оформление по примеру пользователя */
+body{font-family:Arial, sans-serif;color:#fff;background:#100b20}
+.app{max-width:1220px;padding:20px 22px 48px}
+.hero-home{display:block;min-height:0;max-width:1160px;margin:0 auto 22px;border-radius:28px;overflow:hidden;position:relative;isolation:isolate;border:2px solid #f4b65d;box-shadow:0 16px 55px #ff5b8b55;background:linear-gradient(135deg,#100b22,#24113e 55%,#090c24)}
+.hero-photo{position:absolute;inset:0;z-index:-2;min-height:100%;background-size:cover;background-position:center;opacity:.5}
+.hero-home:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#10091b55,#110b25c9 58%,#090d25ed)}
+.hero-copy{padding:30px clamp(16px,4vw,48px) 28px;text-align:center;position:relative}
+.hero-copy .eyebrow{font-size:12px;letter-spacing:3px;color:#ffd88a;font-weight:800}
+.hero-copy h1{font-family:Georgia,serif;font-size:clamp(38px,7vw,76px);font-style:italic;margin:8px 0;color:#ffd27b;text-shadow:0 3px 0 #9c4a16,0 0 24px #ff9f35}
+.hero-copy h1 span{color:#ff658d}
+.hero-subtitle{font-family:Georgia,serif;font-style:italic;font-size:clamp(17px,2.7vw,27px);line-height:1.35;color:#fff;margin:0 auto 22px}
+.home-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:14px auto}
+.home-action{display:flex;align-items:center;justify-content:center;gap:12px;border:2px solid #ffcc78;border-radius:28px;padding:14px 22px;color:white;font-weight:800;background:linear-gradient(110deg,#5b172c,#b51b48 55%,#f22964);box-shadow:0 5px 0 #53132d,0 0 20px #ff5d83aa;transition:transform .18s,filter .18s}
+.home-action:hover{transform:translateY(-2px);filter:brightness(1.15)}
+.home-actions-main .home-action{min-width:min(360px,100%);font-size:clamp(18px,2.8vw,27px);padding:17px 24px}
+.home-actions-main .confession-action{background:linear-gradient(110deg,#65105e,#d00091 60%,#ff45c3);border-color:#ff8ae4;box-shadow:0 5px 0 #470d50,0 0 22px #ff38c9aa}
+.home-actions-tools{margin:18px auto 28px}
+.home-actions-tools .home-action{font-size:16px;padding:12px 20px;border-color:#c5a5bc;background:linear-gradient(110deg,#191526,#49304d);box-shadow:0 4px 0 #0b0814,0 0 16px #f4a8d355}
+.action-icon{font-size:1.35em}
+.background-tools{margin:26px auto 0;padding:20px clamp(12px,2.5vw,26px);border:2px solid #f4b66d;border-radius:26px;background:linear-gradient(145deg,#241027ed,#10162df2);box-shadow:0 8px 35px #f25c9b33;text-align:left}
+.background-title{text-align:center;font-family:Georgia,serif;font-size:clamp(25px,4vw,40px);margin:0 0 16px;color:#ffe1a2;text-shadow:0 2px 12px #ff8c35}
+.background-category-row{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.background-category-row label{font-weight:bold;color:#ffe5bd}
+.background-category-row select{max-width:260px}
+.background-tools select{background:#21142d;color:#fff;border:1px solid #d5a5c9}
+.background-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+.background-card{position:relative;display:block;padding:0;min-width:0;overflow:hidden;border:2px solid #d6a5bd;border-radius:18px;background:#100d1c;color:white;box-shadow:0 4px 15px #0008;min-height:118px}
+.background-card img{display:block;width:100%;height:145px;object-fit:cover;transition:transform .25s}
+.background-card span{position:absolute;left:0;right:0;bottom:0;padding:10px 6px;background:linear-gradient(transparent,#070710ed 35%);font-weight:800;font-size:clamp(14px,2vw,18px);text-align:center}
+.background-card.active{border:3px solid #ffd36d;box-shadow:0 0 18px #ffbd4f99}
+.background-card:hover img{transform:scale(1.05)}
+.background-bottom{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+.background-auto{display:flex;align-items:center;gap:8px;color:#fff;font-weight:bold}
+.background-auto input{width:20px;height:20px;accent-color:#ffc45f}
+.background-motion,#backgroundMotion,.background-upload{display:inline-flex;align-items:center;justify-content:center;border:1px solid #d7b4d2;border-radius:24px;padding:10px 15px;background:#21172f;color:white;font-weight:bold;cursor:pointer}
+#backgroundUpload{display:none}
+.background-hint{text-align:center;color:#e8cde4;font-size:13px;margin:12px 0 0}
+.tabs{margin:18px auto;max-width:1160px}.tab{background:#27152f;color:#fbe8f6;border-color:#875b82}.tab.active{background:#a51d69;color:white}
+.panel{background:#fff8fc;color:#633b61}
+@media(max-width:700px){.app{padding:10px 9px 35px}.hero-copy{padding:24px 12px 18px}.background-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.background-card img{height:118px}.home-actions-main{display:grid;grid-template-columns:1fr}.home-actions-tools{display:grid;grid-template-columns:1fr 1fr}.home-actions-tools #homeShare{grid-column:1/-1}.background-tools{padding:14px 10px}.background-category-row{display:grid}.background-category-row select{max-width:none}}
 </style></head>
 <body><main class="app" id="app">
 <header class="hero-home" id="homeHero">
- <div class="hero-photo" role="img" aria-label="Влюблённая пара нежно обнимается среди алых роз"></div>
+ <div class="hero-photo" role="img" aria-label="Романтическая заставка с цветами"></div>
  <div class="hero-copy">
-  <div class="eyebrow">ДАРИТЕ ДРУГ ДРУГУ РАДОСТЬ КАЖДЫЙ ДЕНЬ ♡</div>
-  <h1>Имена и поводы<span>для радости</span></h1>
-  <div class="hero-hearts">♡　♥　♡</div>
-  <p>Красивые имена · Тёплые слова · Приятные сюрпризы</p>
-  <div class="home-actions">
-   <button class="home-action female" data-home-tab="female"><span class="action-icon">👩🏻</span><span>Женские имена</span><span class="arrow">›</span></button>
-   <button class="home-action male" data-home-tab="male"><span class="action-icon">👨🏻</span><span>Мужские имена</span><span class="arrow">›</span></button>
-   <button class="home-action joy" data-home-tab="joy"><span class="action-icon">🎁</span><span>Порадовать</span><span class="arrow">›</span></button>
+  <div class="eyebrow">СОЗДАВАЙ ПОЗДРАВЛЕНИЯ И ДАРИ РАДОСТЬ</div>
+  <h1>Имена и радость <span>♡</span></h1>
+  <p class="hero-subtitle">Создай поздравление, признайся в чувствах<br>или просто поделись хорошим настроением!</p>
+  <div class="home-actions home-actions-main">
+   <button class="home-action greeting-action" id="homeCreate"><span class="action-icon">🎁</span><span>Создать поздравление</span></button>
+   <button class="home-action confession-action" id="homeConfess"><span class="action-icon">💗</span><span>Признание</span></button>
   </div>
-  <div class="hero-note">♡ Пусть в жизни будет больше радости! ♡</div>
-
-  <div class="background-tools" aria-label="Настройки фона главной страницы">
-   <label for="backgroundCategory">🎨 Фоны:</label>
-   <select id="backgroundCategory">
-    <option value="family">🏡 Семейные</option><option value="friends">🤝 Для друзей</option><option value="metal">🤘 Металл</option><option value="funny">😂 Смешные</option>
-   </select>
+  <div class="home-actions home-actions-tools">
+   <button class="home-action small-action" id="homeMusic"><span class="action-icon">♫</span><span>Выбрать музыку</span></button>
+   <button class="home-action small-action" id="homeEffects"><span class="action-icon">✨</span><span>Добавить эффекты</span></button>
+   <button class="home-action small-action" id="homeShare"><span class="action-icon">↗</span><span>Поделиться</span></button>
+  </div>
+  <section class="background-tools" aria-label="Настройки фона главной страницы">
+   <h2 class="background-title">🖌 Изменить фон</h2>
+   <div class="background-category-row">
+    <label for="backgroundCategory">Категория фона</label>
+    <select id="backgroundCategory">
+     <option value="family">🏡 Семейные</option><option value="friends">👥 Для друзей</option><option value="metal">🤘 Металл</option><option value="funny">😎 Смешные</option>
+    </select>
+   </div>
    <select id="backgroundChoice" aria-label="Выбрать оформление"></select>
    <div class="background-gallery" id="backgroundGallery" aria-label="Картинки для выбора фона"></div>
-   <button type="button" id="backgroundMotion" aria-pressed="false">↗ Автодвижение: выкл.</button>
-   <label class="background-upload" for="backgroundUpload">📱 Добавить с телефона</label>
-   <input id="backgroundUpload" type="file" accept="image/*">
-   <p class="background-hint" id="backgroundStatus" aria-live="polite">Выбери настроение или добавь свою фотографию.</p>
-  </div>
-
+   <div class="background-bottom">
+    <label class="background-auto"><input type="checkbox" id="backgroundAuto"> Автоматически переключать фон</label>
+    <button type="button" id="backgroundMotion" aria-pressed="false">↗ Движение фона</button>
+    <label class="background-upload" for="backgroundUpload">📱 Добавить с телефона</label>
+    <input id="backgroundUpload" type="file" accept="image/*">
+   </div>
+   <p class="background-hint" id="backgroundStatus" aria-live="polite">Выбери категорию и картинку фона или добавь свою фотографию.</p>
+  </section>
  </div>
 </header>
 <nav class="tabs"><button class="tab active" data-tab="female">🌷 Женские</button><button class="tab" data-tab="male">💙 Мужские</button><button class="tab" data-tab="joy">🎁 Порадовать</button></nav>
@@ -144,6 +191,15 @@ $('backgroundChoice').onchange=()=>{const themes=backgroundThemes[$('backgroundC
 $('backgroundMotion').onclick=()=>{const photo=$('homeHero').querySelector('.hero-photo'),enabled=!photo.classList.contains('background-moving');photo.classList.toggle('background-moving',enabled);$('backgroundMotion').textContent=enabled?'↗ Автодвижение: вкл.':'↗ Автодвижение: выкл.';$('backgroundMotion').setAttribute('aria-pressed',String(enabled))};
 $('backgroundUpload').onchange=e=>{const file=e.target.files&&e.target.files[0];if(!file)return;if(!file.type.startsWith('image/')){$('backgroundStatus').textContent='Выбери файл изображения.';return}const reader=new FileReader();reader.onload=()=>{const photo=$('homeHero').querySelector('.hero-photo');photo.style.backgroundImage='linear-gradient(90deg,transparent 55%,#32134455),url("'+String(reader.result).replace(/"/g,'%22')+'")';photo.style.backgroundSize='cover';$('backgroundStatus').textContent='Твоя фотография установлена как фон главной страницы.'};reader.onerror=()=>$('backgroundStatus').textContent='Не удалось открыть фотографию. Попробуй другой файл.';reader.readAsDataURL(file);e.target.value=''};
 fillBackgroundChoices(false);
+
+
+$('homeCreate').onclick=()=>{tab('joy');$('recipient').focus()};
+$('homeConfess').onclick=()=>{occasion='love';$('occasions').querySelectorAll('button').forEach(b=>b.classList.toggle('selected',b.dataset.id==='love'));tab('joy');$('recipient').focus()};
+$('homeMusic').onclick=()=>$('musicFile').click();
+$('homeEffects').onclick=()=>{tab('joy');setTimeout(()=>$('joyPanel').querySelector('.effects-field').scrollIntoView({behavior:'smooth',block:'center'}),80)};
+$('homeShare').onclick=()=>{tab('joy');setTimeout(()=>$('create').scrollIntoView({behavior:'smooth',block:'center'}),80);$('backgroundStatus').textContent='Сначала создай поздравление, затем нажми «Поделиться» на его странице.'};
+let backgroundAutoTimer=null;
+$('backgroundAuto').onchange=()=>{if(backgroundAutoTimer){clearInterval(backgroundAutoTimer);backgroundAutoTimer=null}if($('backgroundAuto').checked){let ix=0;const cat=$('backgroundCategory').value;backgroundAutoTimer=setInterval(()=>{if($('backgroundCategory').value!==cat){clearInterval(backgroundAutoTimer);backgroundAutoTimer=null;$('backgroundAuto').checked=false;return}const items=backgroundThemes[cat];ix=(ix+1)%items.length;const sel=$('backgroundChoice');sel.value=String(ix);applyHomeBackground(items[ix])},7000)}};
 
 render();try{const raw=location.hash.startsWith('#greeting=')?decodeURIComponent(location.hash.slice(10)):'';if(raw)openSharedGreeting(JSON.parse(raw))}catch(err){console.warn('Не удалось открыть ссылку на поздравление',err)}
 </script></body></html>
