@@ -195,7 +195,7 @@ if(historyPhotoInput){
   if((historyPhotoInput.files||[]).length>50) $('historyPhotoCount').textContent='Выбраны первые 50 фотографий из '+historyPhotoInput.files.length;
  });
  $('openHistory').onclick=()=>{$('homeHero').classList.add('hidden');$('namesPanel').classList.add('hidden');$('joyPanel').classList.add('hidden');$('historyResult').classList.add('hidden');$('historyPanel').classList.remove('hidden');window.scrollTo(0,0)};
- $('historyHome').onclick=()=>{stopHistoryNarrator();$('historyPanel').classList.add('hidden');goHome()};
+ $('historyHome').onclick=()=>{stopHistoryNarrator();stopHistorySlideshow();$('historyPanel').classList.add('hidden');goHome()};
  $('showHistory').onclick=()=>{
   stopHistoryNarrator();
   const story=$('historyText').value.trim();
@@ -208,7 +208,7 @@ if(historyPhotoInput){
   $('historyStory').textContent=story;
   $('historyPanel').classList.add('hidden');$('historyResult').classList.remove('hidden');window.scrollTo(0,0)
  };
- $('editHistory').onclick=()=>{stopHistoryNarrator();$('historyResult').classList.add('hidden');$('historyPanel').classList.remove('hidden');window.scrollTo(0,0)};
+ $('editHistory').onclick=()=>{stopHistoryNarrator();stopHistorySlideshow();$('historyResult').classList.add('hidden');$('historyPanel').classList.remove('hidden');window.scrollTo(0,0)};
  $('historyNarrator').onclick=speakHistory;
  $('historyPrev').onclick=()=>showHistorySlide(historySlideIndex-1);
  $('historyNext').onclick=()=>showHistorySlide(historySlideIndex+1);
