@@ -110,6 +110,7 @@
    <button class="home-action joy" data-home-tab="joy"><span class="action-icon">🎁</span><span>Порадовать</span><span class="arrow">›</span></button>
    <button class="home-action history-action" id="openHistory"><span class="action-icon">📖</span><span>Наша история</span><span class="arrow">›</span></button>
    <button class="home-action clips-action" id="openClips"><span class="action-icon">🎬</span><span>Клипы</span><span class="arrow">›</span></button>
+   <button class="home-action bonus-home" id="openProfile"><span class="action-icon">👤</span><span>Мой профиль</span><span class="arrow">›</span></button>
    <button class="home-action bonus-home" id="openBonuses"><span class="action-icon">🏆</span><span>Бонусы и VIP-клуб</span><span class="arrow">›</span></button>
   </div>
   <div class="hero-note">♡ Пусть в жизни будет больше радости! ♡</div>
@@ -543,7 +544,8 @@ const globalFx=document.createElement('button');globalFx.type='button';globalFx.
   el('avatarChoices').innerHTML='';avatars.forEach(a=>{const b=document.createElement('button');b.type='button';b.className='bonus-choice'+(a===profile.avatar?' selected':'');b.textContent=a;b.setAttribute('aria-label','Выбрать аватар '+a);b.onclick=()=>{profile.avatar=a;save();render()};el('avatarChoices').append(b)});
   el('frameChoices').innerHTML='';frames.forEach(f=>{const b=document.createElement('button');b.type='button';b.className='bonus-choice'+(f.id===profile.frame?' selected':'');b.disabled=profile.points<f.min;b.textContent=(profile.points<f.min?'🔒 ':'')+f.name+' · '+f.min+' баллов';b.onclick=()=>{profile.frame=f.id;save();render()};el('frameChoices').append(b)});
  }
- el('openBonuses').onclick=()=>{['homeHero','namesPanel','joyPanel','historyPanel','historyResult','clipsPanel'].forEach(id=>el(id)?.classList.add('hidden'));document.querySelector('.tabs')?.classList.add('hidden');el('bonusPanel').classList.remove('hidden');render();window.scrollTo(0,0)};
+ const showProfile=()=>{['homeHero','namesPanel','joyPanel','historyPanel','historyResult','clipsPanel'].forEach(id=>el(id)?.classList.add('hidden'));document.querySelector('.tabs')?.classList.add('hidden');el('bonusPanel').classList.remove('hidden');render();window.scrollTo(0,0)};
+ el('openProfile').onclick=showProfile;el('openBonuses').onclick=showProfile;
  el('bonusBack').onclick=()=>{el('bonusPanel').classList.add('hidden');document.querySelector('.tabs')?.classList.remove('hidden');goHome()};
  el('claimDaily').onclick=()=>{if(profile.claimedDay===today)return;profile.claimedDay=today;award(5)};
  el('claimAnnual').onclick=()=>{if(profile.yearPoints<100||profile.claimedYears.includes(year))return;profile.claimedYears.push(year);award(0)};
