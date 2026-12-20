@@ -119,6 +119,7 @@
 <section class="bonus-panel hidden" id="bonusPanel">
  <button class="section-back" type="button" id="bonusBack">← Главная</button>
  <div class="bonus-top"><div class="bonus-avatar" id="bonusAvatar">🌸</div><div><h2>🏆 Клуб радости</h2><div id="bonusStatus">Новичок</div><p class="muted" id="bonusHint">Дарите радость и копите бонусы</p></div></div>
+ <div class="bonus-profile-edit"><h3>👤 Мой профиль</h3><label for="profileName">Твоё имя</label><input id="profileName" maxlength="40" placeholder="Напиши своё имя"><label for="profileAvatarFile">Своя фотография</label><input id="profileAvatarFile" type="file" accept="image/*"><p class="muted">Фотография будет сохранена в этом браузере на этом устройстве.</p></div>
  <div class="bonus-stat"><span>⭐ <b id="bonusPoints">0</b> баллов</span><span>🎁 <b id="bonusDaily">Ежедневный бонус доступен</b></span></div>
  <div class="bonus-progress"><i id="bonusProgress"></i></div><p class="muted" id="bonusProgressText">До следующего статуса</p>
  <button class="bonus-action" id="claimDaily" type="button">🎁 Забрать ежедневный бонус +5</button>
@@ -521,7 +522,7 @@ const globalFx=document.createElement('button');globalFx.type='button';globalFx.
 /* Local bonus club: no paid services or account backend */
 (()=>{
  const key='vinturaBonusProfileV1',year=new Date().getFullYear(),today=new Date().toISOString().slice(0,10);
- const fresh=()=>({points:0,yearPoints:0,year,claimedDay:'',claimedYears:[],avatar:'🌸',frame:'basic'});
+ const fresh=()=>({points:0,yearPoints:0,year,claimedDay:'',claimedYears:[],avatar:'🌸',avatarImage:'',name:'',frame:'basic'});
  let profile;try{profile={...fresh(),...JSON.parse(localStorage.getItem(key)||'{}')};}catch(e){profile=fresh()}
  if(profile.year!==year){profile.year=year;profile.yearPoints=0}
  const avatars=['🌸','🦋','🐱','🐼','🦊','🐻','🌷','⭐','🐰','🦄','🐶','💎'];
@@ -538,7 +539,7 @@ const globalFx=document.createElement('button');globalFx.type='button';globalFx.
   el('bonusProgress').style.width=progress+'%';el('bonusProgressText').textContent=next?'Прогресс до '+next.name+': '+progress+'%':'Максимальный статус открыт';
   const used=profile.claimedDay===today;el('claimDaily').disabled=used;el('claimDaily').textContent=used?'✓ Бонус сегодня получен':'🎁 Забрать ежедневный бонус +5';el('bonusDaily').textContent=used?'Получен':'Доступен';
   const annual=profile.yearPoints>=100&&!profile.claimedYears.includes(year);el('annualText').textContent='За '+year+' год: '+profile.yearPoints+'/100 баллов. '+(annual?'Награда уже доступна!':'Набери 100 баллов за год.');el('claimAnnual').disabled=!annual;el('claimAnnual').textContent=profile.claimedYears.includes(year)?'✓ Награда получена':'Забрать ежегодную награду';
-  el('bonusAvatar').textContent=profile.avatar;el('bonusAvatar').className='bonus-avatar '+(frames.find(f=>f.id===profile.frame)||frames[0]).cls;
+  const avatarBox=el('bonusAvatar');avatarBox.className='bonus-avatar '+(frames.find(f=>f.id===profile.frame)||frames[0]).cls;avatarBox.replaceChildren();if(profile.avatarImage){const photo=document.createElement('img');photo.src=profile.avatarImage;photo.alt='Мой аватар';photo.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:inherit';avatarBox.append(photo)}else avatarBox.textContent=profile.avatar;const nameInput=el('profileName');if(nameInput&&nameInput!==document.activeElement)nameInput.value=profile.name||'';
   el('avatarChoices').innerHTML='';avatars.forEach(a=>{const b=document.createElement('button');b.type='button';b.className='bonus-choice'+(a===profile.avatar?' selected':'');b.textContent=a;b.setAttribute('aria-label','Выбрать аватар '+a);b.onclick=()=>{profile.avatar=a;save();render()};el('avatarChoices').append(b)});
   el('frameChoices').innerHTML='';frames.forEach(f=>{const b=document.createElement('button');b.type='button';b.className='bonus-choice'+(f.id===profile.frame?' selected':'');b.disabled=profile.points<f.min;b.textContent=(profile.points<f.min?'🔒 ':'')+f.name+' · '+f.min+' баллов';b.onclick=()=>{profile.frame=f.id;save();render()};el('frameChoices').append(b)});
  }
@@ -546,6 +547,8 @@ const globalFx=document.createElement('button');globalFx.type='button';globalFx.
  el('bonusBack').onclick=()=>{el('bonusPanel').classList.add('hidden');document.querySelector('.tabs')?.classList.remove('hidden');goHome()};
  el('claimDaily').onclick=()=>{if(profile.claimedDay===today)return;profile.claimedDay=today;award(5)};
  el('claimAnnual').onclick=()=>{if(profile.yearPoints<100||profile.claimedYears.includes(year))return;profile.claimedYears.push(year);award(0)};
+ const nameInput=el('profileName');nameInput.addEventListener('input',()=>{profile.name=nameInput.value.trim().slice(0,40);save()});
+ el('profileAvatarFile').addEventListener('change',event=>{const file=event.target.files&&event.target.files[0];if(!file)return;if(!file.type.startsWith('image/')){alert('Выбери файл изображения.');event.target.value='';return}if(file.size>8*1024*1024){alert('Фотография слишком большая. Выбери файл до 8 МБ.');event.target.value='';return}const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{const canvas=document.createElement('canvas'),size=256;canvas.width=size;canvas.height=size;const ctx=canvas.getContext('2d'),scale=Math.max(size/img.width,size/img.height),w=img.width*scale,h=img.height*scale;ctx.drawImage(img,(size-w)/2,(size-h)/2,w,h);profile.avatarImage=canvas.toDataURL('image/jpeg',.82);save();render()};img.onerror=()=>alert('Не удалось открыть эту фотографию.');img.src=reader.result};reader.readAsDataURL(file)});
  render();
  window.vinturaBonusAward=award;
 })();
