@@ -82,6 +82,19 @@
 .history-gallery img{cursor:pointer;transition:transform .25s ease,box-shadow .25s ease}
 .history-gallery img:hover{transform:translateY(-3px);box-shadow:0 8px 18px #9a5e8744}
 
+
+/* Bonus club */
+.bonus-home{background:linear-gradient(120deg,#8b5a9e,#d16b9c)!important}
+.bonus-panel{margin:18px 0;background:linear-gradient(145deg,#fff,#fff4fa);border:1px solid #f0d7e8;border-radius:22px;padding:20px;box-shadow:0 10px 28px #9a5e8718;color:#633b61}
+.bonus-panel h2{margin:0 0 6px}.bonus-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.bonus-avatar{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;font-size:38px;background:#fff;border:4px solid #d9b2df;box-shadow:0 3px 14px #9a5e8733}
+.bonus-avatar.frame-silver{border-color:#aab7c8}.bonus-avatar.frame-gold{border-color:#e4b94f;box-shadow:0 0 0 4px #f8e6a8}.bonus-avatar.frame-vip{border:4px solid transparent;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(135deg,#f3cf65,#c16bdb,#ff7aa8) border-box;box-shadow:0 0 0 4px #f5d9fa}
+.bonus-stat{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}.bonus-stat span{background:#fff;border:1px solid #f0d7e8;border-radius:13px;padding:10px 13px;font-weight:bold}
+.bonus-progress{height:12px;border-radius:20px;background:#f1e2ed;overflow:hidden;margin:10px 0}.bonus-progress i{display:block;height:100%;background:linear-gradient(90deg,#ff8bb7,#a56ac3);border-radius:20px;width:0}
+.bonus-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px;margin:12px 0}
+.bonus-choice{border:1px solid #ead3e4;border-radius:14px;padding:12px;background:white;color:#70466c;text-align:center}.bonus-choice.selected{border:2px solid #b65b91;background:#ffedf5;font-weight:bold}.bonus-choice:disabled{opacity:.42;cursor:not-allowed}
+.bonus-action{border:0;border-radius:14px;padding:12px 16px;background:linear-gradient(110deg,#ff4f91,#a65caa);color:white;font-weight:bold}.bonus-action:disabled{opacity:.45;cursor:not-allowed}
+.bonus-award{padding:14px;border:1px dashed #d69abe;border-radius:15px;background:#fff8fc;margin-top:12px}
 </style></head>
 <body><main class="app" id="app">
 <header class="hero-home" id="homeHero">
@@ -97,10 +110,23 @@
    <button class="home-action joy" data-home-tab="joy"><span class="action-icon">🎁</span><span>Порадовать</span><span class="arrow">›</span></button>
    <button class="home-action history-action" id="openHistory"><span class="action-icon">📖</span><span>Наша история</span><span class="arrow">›</span></button>
    <button class="home-action clips-action" id="openClips"><span class="action-icon">🎬</span><span>Клипы</span><span class="arrow">›</span></button>
+   <button class="home-action bonus-home" id="openBonuses"><span class="action-icon">🏆</span><span>Бонусы и VIP-клуб</span><span class="arrow">›</span></button>
   </div>
   <div class="hero-note">♡ Пусть в жизни будет больше радости! ♡</div>
  </div>
 </header>
+
+<section class="bonus-panel hidden" id="bonusPanel">
+ <button class="section-back" type="button" id="bonusBack">← Главная</button>
+ <div class="bonus-top"><div class="bonus-avatar" id="bonusAvatar">🌸</div><div><h2>🏆 Клуб радости</h2><div id="bonusStatus">Новичок</div><p class="muted" id="bonusHint">Дарите радость и копите бонусы</p></div></div>
+ <div class="bonus-stat"><span>⭐ <b id="bonusPoints">0</b> баллов</span><span>🎁 <b id="bonusDaily">Ежедневный бонус доступен</b></span></div>
+ <div class="bonus-progress"><i id="bonusProgress"></i></div><p class="muted" id="bonusProgressText">До следующего статуса</p>
+ <button class="bonus-action" id="claimDaily" type="button">🎁 Забрать ежедневный бонус +5</button>
+ <div class="bonus-award"><b>🌟 Ежегодная награда</b><p id="annualText">Набери 100 баллов за календарный год и получи памятную награду.</p><button class="bonus-action" id="claimAnnual" type="button" disabled>Получить награду</button></div>
+ <h3>🙂 Выбери аватар</h3><div class="bonus-grid" id="avatarChoices"></div>
+ <h3>✨ Рамки аватара</h3><div class="bonus-grid" id="frameChoices"></div>
+ <p class="muted">Баллы и выбор сохраняются в этом браузере на этом устройстве. Пока это локальный бонусный профиль, без регистрации и синхронизации между устройствами.</p>
+</section>
 <nav class="tabs"><button class="tab active" data-tab="female">🌷 Женские</button><button class="tab" data-tab="male">💙 Мужские</button><button class="tab" data-tab="joy">🎁 Порадовать</button></nav>
 <section class="panel hidden" id="namesPanel"><button class="section-back" type="button" onclick="goHome()">← Главная</button><h2 id="listTitle">Женские имена</h2><p class="muted">Найди имя или выбери его из списка</p><input class="search" id="search" placeholder="🔎 Поиск имени..."><div class="names" id="names"></div><p class="muted" id="count"></p><div id="selected" class="selected-name hidden">Выбрано: <b id="selectedText"></b> <button id="useName">Порадовать этим человеком ❤️</button></div></section>
 <section class="panel hidden" id="joyPanel"><button class="section-back" type="button" onclick="goHome()">← Главная</button><h2>Кого сегодня порадуем? 🎀</h2><p class="muted">Заполни несколько деталей — и создай красивую страницу-поздравление.</p><div class="field"><label for="recipient">Имя получателя</label><input id="recipient" placeholder="Например, Анна"></div><div class="field"><label>Выбери повод</label><div class="occasions" id="occasions"><button class="occasion selected" data-id="birthday">🎂 День рождения</button><button class="occasion" data-id="name">🌷 Именины</button><button class="occasion" data-id="wedding">💍 Свадьба</button><button class="occasion" data-id="baby">👶 Рождение малыша</button><button class="occasion" data-id="love">❤️ Признание в любви</button><button class="occasion" data-id="friend">🤗 Дружба</button><button class="occasion" data-id="thanks">🌹 Благодарность</button><button class="occasion" data-id="mood">☀️ Просто так</button></div></div><div class="formrow"><div class="field"><label for="sender">От кого</label><input id="sender" placeholder="С наилучшими пожеланиями, ..."></div><div class="field"><label for="photo">Добавить фотографию</label><input id="photo" type="file" accept="image/*"></div></div><div class="field"><label for="musicFile">🎵 Добавить свою музыку</label><input id="musicFile" type="file" accept="audio/*"><p class="muted">Выбранная песня будет играть во время признания.</p></div><div class="field effects-field"><label>🎆 Выбери эффекты — можно несколько сразу</label><p class="muted">Нажми на один эффект или собери собственную комбинацию. Можно оставить без эффектов.</p><div class="effect-groups">
@@ -210,7 +236,7 @@ function goHome(){$('homeHero').classList.remove('hidden');$('namesPanel').class
 document.querySelectorAll('[data-home-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.homeTab));
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>tab(b.dataset.tab));$('search').oninput=render;$('useName').onclick=()=>{$('recipient').value=chosen;tab('joy')};$('occasions').querySelectorAll('button').forEach(b=>b.onclick=()=>{occasion=b.dataset.id;document.querySelectorAll('.occasion').forEach(x=>x.classList.toggle('selected',x===b))});$('photo').onchange=e=>{if(photoURL)URL.revokeObjectURL(photoURL);photoURL=e.target.files[0]?URL.createObjectURL(e.target.files[0]):''};$('musicFile').onchange=e=>{if(musicURL)URL.revokeObjectURL(musicURL);musicURL=e.target.files[0]?URL.createObjectURL(e.target.files[0]):'';if(musicURL){$('musicPlayer').src=musicURL;$('music').textContent='🎵 Музыка выбрана'}};
 const effectSymbols={hearts:['❤️','💕','💗','💖'],roses:['🌹','🌷','🥀'],glow:['✨','💫','🪄'],fun:['🤣','😂','😆','🙃'],party:['🎉','🎊','🥳','🎈'],crazy:['🤪','😜','😝','🤡'],friend:['🤝','🫂','💛','😎'],rainbow:['🌈','🦄','💜'],stars:['⭐','🌟','✨','💫'],family:['🏡','💞','☀️','🧸'],flowers:['🌸','🌼','🌺','🌻'],hugs:['🫶','🤗','💗'],fireworks:['🎆','🎇','💥'],balloons:['🎈','🎈','🎀'],gold:['🌟','💛','✨','🪙']};const selectedEffects=new Set();function updateEffects(){document.querySelectorAll('.effect-option').forEach(b=>b.classList.toggle('selected',selectedEffects.has(b.dataset.effect)));$('effectsStatus').textContent=selectedEffects.size?'Выбрано эффектов: '+selectedEffects.size+' — они будут работать вместе':'Эффекты не выбраны'}document.querySelectorAll('.effect-option').forEach(b=>b.onclick=()=>{selectedEffects.has(b.dataset.effect)?selectedEffects.delete(b.dataset.effect):selectedEffects.add(b.dataset.effect);updateEffects()});$('clearEffects').onclick=()=>{selectedEffects.clear();updateEffects()};$('randomEffects').onclick=()=>{selectedEffects.clear();const all=Object.keys(effectSymbols).sort(()=>Math.random()-.5);all.slice(0,3+Math.floor(Math.random()*4)).forEach(x=>selectedEffects.add(x));updateEffects()};function currentEffectSymbols(){return [...selectedEffects].flatMap(k=>effectSymbols[k]||[])}function floaties(){const symbols=currentEffectSymbols();if(!symbols.length)return;for(let i=0;i<32;i++){setTimeout(()=>{const el=document.createElement('span');el.className='floating';el.textContent=symbols[Math.floor(Math.random()*symbols.length)];el.style.left=Math.random()*100+'vw';el.style.fontSize=20+Math.random()*25+'px';el.style.animationDuration=4+Math.random()*5+'s';document.body.append(el);setTimeout(()=>el.remove(),10000)},i*130)}}
-$('create').onclick=()=>{const n=$('recipient').value.trim()||'дорогой человек',s=$('sender').value.trim(),g=greetings[occasion];$('emoji').textContent=g[0];$('heading').textContent=g[1].replaceAll('{n}',n);$('subheading').textContent='🌹 С наилучшими пожеланиями 🌹';$('message').textContent=g[2].replaceAll('{n}',n);$('message').classList.add('hidden');$('reveal').classList.remove('hidden');$('reveal').textContent='Нажми сюда ❤️';$('photoPreview').classList.toggle('hidden',!photoURL);if(photoURL)$('photoPreview').src=photoURL;fullText=$('heading').textContent+'\n\n'+g[2].replaceAll('{n}',n)+'\n\nС наилучшими пожеланиями'+(s?', '+s:'');$('surprise').classList.remove('hidden');if(musicURL){stopAmbientMusic();$('musicPlayer').src=musicURL;$('musicPlayer').currentTime=0;$('musicPlayer').play().then(()=>{playing=true;$('music').textContent='🔇 Выключить музыку'}).catch(()=>{$('music').textContent='▶️ Включить музыку'})}else{stopMusic();startAmbientMusic();$('music').textContent='🔇 Выключить мелодию'}stopNarrator();requestGreetingAutoplay();floaties()};
+$('create').onclick=()=>{if(window.vinturaBonusAward)window.vinturaBonusAward(10);const n=$('recipient').value.trim()||'дорогой человек',s=$('sender').value.trim(),g=greetings[occasion];$('emoji').textContent=g[0];$('heading').textContent=g[1].replaceAll('{n}',n);$('subheading').textContent='🌹 С наилучшими пожеланиями 🌹';$('message').textContent=g[2].replaceAll('{n}',n);$('message').classList.add('hidden');$('reveal').classList.remove('hidden');$('reveal').textContent='Нажми сюда ❤️';$('photoPreview').classList.toggle('hidden',!photoURL);if(photoURL)$('photoPreview').src=photoURL;fullText=$('heading').textContent+'\n\n'+g[2].replaceAll('{n}',n)+'\n\nС наилучшими пожеланиями'+(s?', '+s:'');$('surprise').classList.remove('hidden');if(musicURL){stopAmbientMusic();$('musicPlayer').src=musicURL;$('musicPlayer').currentTime=0;$('musicPlayer').play().then(()=>{playing=true;$('music').textContent='🔇 Выключить музыку'}).catch(()=>{$('music').textContent='▶️ Включить музыку'})}else{stopMusic();startAmbientMusic();$('music').textContent='🔇 Выключить мелодию'}stopNarrator();requestGreetingAutoplay();floaties()};
 $('reveal').onclick=()=>{$('message').classList.remove('hidden');$('reveal').textContent='Улыбнись! 💖';$('reveal').classList.add('hidden')};$('close').onclick=()=>{$('surprise').classList.add('hidden');stopMusic();stopNarrator()};$('restart').onclick=()=>{$('surprise').classList.add('hidden');stopMusic();stopNarrator();$('recipient').focus()};
 function stopMusic(){$('musicPlayer').pause();playing=false;$('music').textContent=musicURL?'▶️ Включить музыку':'🎵 Включить музыку';stopAmbientMusic()}
 $('music').onclick=async()=>{if(!musicURL){if(ambientContext){stopAmbientMusic();$('music').textContent='🎵 Включить мелодию'}else{startAmbientMusic();$('music').textContent='🔇 Выключить мелодию'}return}if(playing){stopMusic();return}try{stopAmbientMusic();await $('musicPlayer').play();playing=true;$('music').textContent='🔇 Выключить музыку'}catch(e){$('music').textContent='Не удалось включить музыку'}};$('narrator').onclick=()=>{narratorAutoplayPending=false;if(narrating)stopNarrator();else speakGreeting()};$('narratorVoice').onchange=()=>{if(narrating)speakGreeting()};
@@ -491,5 +517,38 @@ $('makePhotoClip').onclick=async()=>{
  finally{loaded.forEach(item=>URL.revokeObjectURL(item.url));if(audioSource)try{audioSource.stop()}catch(e){}if(stream)stream.getTracks().forEach(track=>track.stop());if(audioContext)audioContext.close().catch(()=>{});button.disabled=false}
 };
 const globalFx=document.createElement('button');globalFx.type='button';globalFx.className='site-effect-button';globalFx.textContent='✨ Эффекты';globalFx.setAttribute('aria-label','Запустить декоративные эффекты на странице');globalFx.onclick=()=>launchSiteEffect(['hearts','stars','confetti'][Math.floor(Math.random()*3)]);document.body.append(globalFx);
+
+/* Local bonus club: no paid services or account backend */
+(()=>{
+ const key='vinturaBonusProfileV1',year=new Date().getFullYear(),today=new Date().toISOString().slice(0,10);
+ const fresh=()=>({points:0,yearPoints:0,year,claimedDay:'',claimedYears:[],avatar:'🌸',frame:'basic'});
+ let profile;try{profile={...fresh(),...JSON.parse(localStorage.getItem(key)||'{}')};}catch(e){profile=fresh()}
+ if(profile.year!==year){profile.year=year;profile.yearPoints=0}
+ const avatars=['🌸','🦋','🐱','🐼','🦊','🐻','🌷','⭐','🐰','🦄','🐶','💎'];
+ const frames=[{id:'basic',name:'Нежная',min:0,cls:''},{id:'silver',name:'Серебряная',min:50,cls:'frame-silver'},{id:'gold',name:'Золотая',min:150,cls:'frame-gold'},{id:'vip',name:'VIP сияние',min:300,cls:'frame-vip'}];
+ const tiers=[{name:'Новичок',min:0,next:50},{name:'Серебряный',min:50,next:150},{name:'Золотой',min:150,next:300},{name:'VIP',min:300,next:300}];
+ const save=()=>localStorage.setItem(key,JSON.stringify(profile));
+ const el=id=>document.getElementById(id);
+ function award(n){profile.points+=n;profile.yearPoints+=n;save();render()}
+ function render(){
+  const tier=[...tiers].reverse().find(t=>profile.points>=t.min)||tiers[0],next=tiers.find(t=>t.min>profile.points);
+  el('bonusPoints').textContent=profile.points;el('bonusStatus').textContent='Статус: '+tier.name;
+  el('bonusHint').textContent=next?'Ещё '+(next.min-profile.points)+' баллов до статуса «'+next.name+'»':'Ты достиг максимального статуса — VIP!';
+  const progress=next?Math.round((profile.points-tier.min)/(next.min-tier.min)*100):100;
+  el('bonusProgress').style.width=progress+'%';el('bonusProgressText').textContent=next?'Прогресс до '+next.name+': '+progress+'%':'Максимальный статус открыт';
+  const used=profile.claimedDay===today;el('claimDaily').disabled=used;el('claimDaily').textContent=used?'✓ Бонус сегодня получен':'🎁 Забрать ежедневный бонус +5';el('bonusDaily').textContent=used?'Получен':'Доступен';
+  const annual=profile.yearPoints>=100&&!profile.claimedYears.includes(year);el('annualText').textContent='За '+year+' год: '+profile.yearPoints+'/100 баллов. '+(annual?'Награда уже доступна!':'Набери 100 баллов за год.');el('claimAnnual').disabled=!annual;el('claimAnnual').textContent=profile.claimedYears.includes(year)?'✓ Награда получена':'Забрать ежегодную награду';
+  el('bonusAvatar').textContent=profile.avatar;el('bonusAvatar').className='bonus-avatar '+(frames.find(f=>f.id===profile.frame)||frames[0]).cls;
+  el('avatarChoices').innerHTML='';avatars.forEach(a=>{const b=document.createElement('button');b.type='button';b.className='bonus-choice'+(a===profile.avatar?' selected':'');b.textContent=a;b.setAttribute('aria-label','Выбрать аватар '+a);b.onclick=()=>{profile.avatar=a;save();render()};el('avatarChoices').append(b)});
+  el('frameChoices').innerHTML='';frames.forEach(f=>{const b=document.createElement('button');b.type='button';b.className='bonus-choice'+(f.id===profile.frame?' selected':'');b.disabled=profile.points<f.min;b.textContent=(profile.points<f.min?'🔒 ':'')+f.name+' · '+f.min+' баллов';b.onclick=()=>{profile.frame=f.id;save();render()};el('frameChoices').append(b)});
+ }
+ el('openBonuses').onclick=()=>{['homeHero','namesPanel','joyPanel','historyPanel','historyResult','clipsPanel'].forEach(id=>el(id)?.classList.add('hidden'));document.querySelector('.tabs')?.classList.add('hidden');el('bonusPanel').classList.remove('hidden');render();window.scrollTo(0,0)};
+ el('bonusBack').onclick=()=>{el('bonusPanel').classList.add('hidden');document.querySelector('.tabs')?.classList.remove('hidden');goHome()};
+ el('claimDaily').onclick=()=>{if(profile.claimedDay===today)return;profile.claimedDay=today;award(5)};
+ el('claimAnnual').onclick=()=>{if(profile.yearPoints<100||profile.claimedYears.includes(year))return;profile.claimedYears.push(year);award(0)};
+ render();
+ window.vinturaBonusAward=award;
+})();
+
 render();
 </script></body></html>
